@@ -15,6 +15,8 @@ import { StrictMode, useEffect } from 'react';
 import { isMobile } from 'is-mobile';
 import { useAtomValue } from 'jotai';
 import { pageTitleWatcher } from './hooks/pages.ts';
+import { getCloudLanguage, initCloudLanguage } from './lib/cloudcoreI18n.ts';
+import LanguageFlags from './components/LanguageFlags.tsx';
 
 
 //If inside NUI, silence console.* calls to prevent confusion.
@@ -40,12 +42,9 @@ try {
     window.txIsMobile = false;
 }
 
-//Detecting locale preferences
-try {
-    window.txBrowserLocale = window?.nuiSystemLanguages ?? navigator.language ?? 'en';
-} catch (error) {
-    window.txBrowserLocale = 'en';
-}
+//CloudCore UI language: German by default, flag picker choice wins.
+initCloudLanguage();
+window.txBrowserLocale = getCloudLanguage();
 try {
     const localeOption = Intl.DateTimeFormat(window.txBrowserLocale, { hour: 'numeric' }).resolvedOptions().hour12
     window.txBrowserHour12 = localeOption ?? true;
@@ -111,6 +110,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
     <StrictMode>
         <ErrorBoundary FallbackComponent={AppErrorFallback}>
             <ThemeProvider>
+                <LanguageFlags />
                 <AuthContextSwitch />
             </ThemeProvider>
         </ErrorBoundary>

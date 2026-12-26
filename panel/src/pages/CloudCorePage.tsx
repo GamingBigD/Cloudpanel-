@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'wouter';
 import { Activity, Archive, BadgeCheck, Coins, Gauge, ListChecks, MapPin, Search, ShieldCheck, TerminalSquare } from 'lucide-react';
 import { useAuthedFetcher } from '@/hooks/fetch';
+import { getCloudLanguage, setCloudLanguage } from '@/lib/cloudcoreI18n';
 
 const flags = [['de','🇩🇪'],['en','🇬🇧'],['fr','🇫🇷'],['es','🇪🇸'],['nl','🇳🇱'],['pl','🇵🇱'],['tr','🇹🇷']];
 const money = (n:number) => new Intl.NumberFormat('de-DE').format(n || 0) + ' $';
@@ -13,7 +14,7 @@ export default function CloudCorePage() {
   const [data,setData]=useState<any>(null); const [logs,setLogs]=useState<any>({lines:[],errors:[],archive:[]});
   const [q,setQ]=useState(''); const [level,setLevel]=useState('all'); const [msg,setMsg]=useState('');
   const [form,setForm]=useState<any>({serverName:'',logo:'',language:'de',licenseKey:'',security:{}});
-  const load=async()=>{ const d=await fetcher('/cloudcore/status'); setData(d); setForm((f:any)=>({...f,...d.branding,security:d.security})); };
+  const load=async()=>{ const d=await fetcher('/cloudcore/status'); setData(d); setForm((f:any)=>({...f,...d.branding,language:getCloudLanguage(),security:d.security})); };
   const loadLogs=async()=>setLogs(await fetcher(`/cloudcore/logs?q=${encodeURIComponent(q)}&level=${level}&limit=300`));
   useEffect(()=>{load().catch(e=>setMsg(String(e.message||e))); loadLogs().catch(()=>{}); const id=setInterval(()=>load().catch(()=>{}),15000); return ()=>clearInterval(id);},[]);
   const save=async()=>{ const d=await fetcher('/cloudcore/settings',{method:'POST',body:form}); if(d.error)setMsg(d.error); else {setMsg('Gespeichert & Lizenz geprüft'); setForm((f:any)=>({...f,licenseKey:''})); load();} };
@@ -28,7 +29,7 @@ export default function CloudCorePage() {
       <div className="flex items-center gap-4">{form.logo&&<img src={form.logo} className="h-16 w-16 rounded-2xl object-cover" alt="Logo"/>}
       <div><div className="text-sm text-blue-100">CloudCore Panel</div><div className="text-2xl font-extrabold">{form.serverName||'Dein Server'}</div>
       <div className="text-sm text-blue-100">{data.credits}</div></div></div>
-      <div className="mt-3 flex gap-1">{flags.map(([code,flag])=><button key={code} title={code} onClick={()=>setForm({...form,language:code})}
+      <div className="mt-3 flex gap-1" data-no-translate>{flags.map(([code,flag])=><button key={code} title={code} onClick={()=>{setForm({...form,language:code}); setCloudLanguage(code as any); fetcher('/cloudcore/settings',{method:'POST',body:{language:code}}).catch(()=>{});}}
         className={`rounded-lg px-2 py-1 text-lg ${form.language===code?'bg-white/25 ring-2 ring-white':'bg-black/20 opacity-70'}`}>{flag}</button>)}</div>
     </div>
     {msg&&<div className="rounded-2xl bg-blue-600 p-3 font-semibold text-white">{msg}</div>}

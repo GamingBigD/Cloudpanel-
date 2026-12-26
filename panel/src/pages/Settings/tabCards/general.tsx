@@ -4,8 +4,6 @@ import { useEffect, useRef, useMemo, useReducer, useState } from "react"
 import { getConfigEmptyState, getConfigAccessors, SettingsCardProps, getPageConfig, configsReducer, getConfigDiff } from "../utils"
 import SettingsCardShell from "../SettingsCardShell"
 import { Select, SelectContent, SelectItem, SelectSeparator, SelectTrigger, SelectValue } from "@/components/ui/select"
-import InlineCode from "@/components/InlineCode"
-import TxAnchor from "@/components/TxAnchor"
 import { txToast } from "@/components/TxToaster"
 import { cloudLanguages, setCloudLanguage, type CloudLanguage } from "@/lib/cloudcoreI18n"
 import { useAuthedFetcher } from "@/hooks/fetch"
@@ -136,13 +134,36 @@ export default function ConfigCardGeneral({ cardCtx, pageCtx }: SettingsCardProp
         ].filter(Boolean);
     }, [pageCtx.apiData]);
 
+    const sectionHead = (nr: string, title: string, desc: string) => (
+        <div className="flex items-center gap-3 pt-2">
+            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-sm font-extrabold text-white" style={{ background: accentColor }}>{nr}</span>
+            <div>
+                <div className="font-extrabold leading-tight">{title}</div>
+                <div className="text-xs text-muted-foreground">{desc}</div>
+            </div>
+        </div>
+    );
+
     return (
         <SettingsCardShell
             cardCtx={cardCtx}
             pageCtx={pageCtx}
             onClickSave={handleOnSave}
         >
-            <SettingItem label="Server Name" htmlFor={cfg.serverName.eid} required>
+            {/* Vorschau oben: so sieht es aus */}
+            <div className="flex items-center gap-3 rounded-2xl p-4 text-white shadow-lg" style={{ background: `linear-gradient(135deg, ${accentColor}, #020617 130%)` }}>
+                {logo
+                    ? <img src={logo} alt="" className="h-14 w-14 shrink-0 rounded-xl object-cover" />
+                    : <div className="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-white/15 text-xs font-bold">Logo</div>}
+                <div className="min-w-0">
+                    <div className="truncate text-lg font-extrabold">{serverNameRef.current?.value || cfg.serverName.initialValue || 'Dein Server'}</div>
+                    <div className="text-[11px] opacity-75">Vorschau · Login, Dashboard & In-Game · © CloudCore Systems · basiert auf txAdmin (MIT)</div>
+                </div>
+            </div>
+
+            {sectionHead('1', 'Server', 'Name und Sprache')}
+            <div className="space-y-5 rounded-2xl border p-4">
+            <SettingItem label="Servername" htmlFor={cfg.serverName.eid} required>
                 <Input
                     id={cfg.serverName.eid}
                     ref={serverNameRef}
@@ -151,55 +172,16 @@ export default function ConfigCardGeneral({ cardCtx, pageCtx }: SettingsCardProp
                     onInput={updatePageState}
                     disabled={pageCtx.isReadOnly}
                 />
-                <SettingItemDesc>
-                    Kurzer Servername für Panel (Login, Dashboard), In-Game-Menü und Server-/Discord-Nachrichten. 1 bis 18 Zeichen.
-                    © CloudCore Systems bleibt klein sichtbar.
-                </SettingItemDesc>
+                <SettingItemDesc>1 bis 18 Zeichen. Gilt für Login, Dashboard, In-Game-Menü und Discord-Nachrichten.</SettingItemDesc>
             </SettingItem>
-            <SettingItem label="Logo">
-                <div className="flex flex-wrap items-center gap-3">
-                    {logo
-                        ? <img src={logo} alt="Server-Logo" className="h-16 w-16 rounded-2xl object-cover" />
-                        : <div className="grid h-16 w-16 place-items-center rounded-2xl border border-dashed text-xs opacity-70">Kein Logo</div>}
-                    <input type="file" accept="image/*" disabled={pageCtx.isReadOnly}
-                        onChange={(e) => onLogoFile(e.target.files?.[0])} className="max-w-full text-sm" />
-                    {logo && <button type="button" disabled={pageCtx.isReadOnly}
-                        onClick={() => { setLogo(''); markBrandingDirty(); }}
-                        className="rounded-lg bg-red-600 px-3 py-2 text-sm font-bold text-white">Logo entfernen</button>}
-                </div>
-                <SettingItemDesc>Logo für Login, Dashboard und In-Game-Menü. Wird automatisch klein gerechnet (max. 256px).</SettingItemDesc>
-            </SettingItem>
-            <SettingItem label="Panel-Farbe">
-                <div className="flex flex-wrap items-center gap-2">
-                    {['#2563eb', '#0891b2', '#059669', '#7c3aed', '#db2777', '#ea580c', '#dc2626', '#0f172a'].map((c) => (
-                        <button key={c} type="button" aria-label={`Farbe ${c}`} disabled={pageCtx.isReadOnly}
-                            onClick={() => { setAccentColor(c); applyBranding({ accentColor: c }); markBrandingDirty(); }}
-                            className="h-10 w-10 rounded-full border-2"
-                            style={{ background: c, borderColor: accentColor === c ? '#fff' : 'transparent', boxShadow: accentColor === c ? `0 0 0 2px ${c}` : undefined }} />
-                    ))}
-                    <input type="color" value={accentColor} disabled={pageCtx.isReadOnly}
-                        onChange={(e) => { setAccentColor(e.target.value); applyBranding({ accentColor: e.target.value }); markBrandingDirty(); }}
-                        className="h-10 w-16 cursor-pointer rounded bg-transparent" />
-                    <span className="text-sm">{accentColor}</span>
-                </div>
-                <div className="mt-3 flex items-center gap-3 rounded-2xl p-4 text-white" style={{ background: `linear-gradient(135deg, ${accentColor}, #020617 130%)` }}>
-                    {logo && <img src={logo} alt="" className="h-12 w-12 rounded-xl object-cover" />}
-                    <div>
-                        <div className="font-extrabold">{serverNameRef.current?.value || 'Dein Server'}</div>
-                        <div className="text-[11px] opacity-75">Vorschau · © CloudCore Systems · basiert auf txAdmin (MIT)</div>
-                    </div>
-                </div>
-                <SettingItemDesc>Farbe für Login, Dashboard und den Rahmen im In-Game-Menü. Danach unten speichern.</SettingItemDesc>
-            </SettingItem>
-            <SettingItem label="Language" htmlFor={cfg.language.eid} required>
-                {/* TODO: add a "Edit xxx" button besides the language for easy custom.json locale */}
+            <SettingItem label="Sprache" htmlFor={cfg.language.eid} required>
                 <Select
                     value={states.language}
                     onValueChange={cfg.language.state.set as any}
                     disabled={pageCtx.isReadOnly}
                 >
                     <SelectTrigger id={cfg.language.eid}>
-                        <SelectValue placeholder="Select..." />
+                        <SelectValue placeholder="Auswählen..." />
                     </SelectTrigger>
                     <SelectContent>
                         {localeData?.map((locale) => (
@@ -209,12 +191,41 @@ export default function ConfigCardGeneral({ cardCtx, pageCtx }: SettingsCardProp
                         ))}
                     </SelectContent>
                 </Select>
-                <SettingItemDesc>
-                    The language to use in the panel and on Chat/Discord messages. German is the default. <br />
-                    You can customize the phrases/words by using the <InlineCode>Custom</InlineCode> option. <br />
-                    For more information, please read the <TxAnchor href="https://github.com/tabarra/txAdmin/blob/master/docs/translation.md">documentation</TxAnchor>.
-                </SettingItemDesc>
+                <SettingItemDesc>Sprache für Panel, Chat und Discord. Deutsch ist Standard.</SettingItemDesc>
             </SettingItem>
+            </div>
+
+            {sectionHead('2', 'Aussehen', 'Logo und Panel-Farbe')}
+            <div className="space-y-5 rounded-2xl border p-4">
+            <SettingItem label="Logo">
+                <div className="flex flex-wrap items-center gap-3">
+                    {logo
+                        ? <img src={logo} alt="Server-Logo" className="h-16 w-16 rounded-2xl object-cover" />
+                        : <div className="grid h-16 w-16 place-items-center rounded-2xl border border-dashed text-xs opacity-70">Kein Logo</div>}
+                    <input type="file" accept="image/*" disabled={pageCtx.isReadOnly}
+                        onChange={(e) => onLogoFile(e.target.files?.[0])} className="max-w-full text-sm" />
+                    {logo && <button type="button" disabled={pageCtx.isReadOnly}
+                        onClick={() => { setLogo(''); markBrandingDirty(); }}
+                        className="rounded-lg bg-red-600 px-3 py-2 text-sm font-bold text-white">Entfernen</button>}
+                </div>
+                <SettingItemDesc>Wird automatisch klein gerechnet (max. 256px).</SettingItemDesc>
+            </SettingItem>
+            <SettingItem label="Panel-Farbe">
+                <div className="flex flex-wrap items-center gap-2">
+                    {['#2563eb', '#0891b2', '#059669', '#7c3aed', '#db2777', '#ea580c', '#dc2626', '#0f172a'].map((c) => (
+                        <button key={c} type="button" aria-label={`Farbe ${c}`} disabled={pageCtx.isReadOnly}
+                            onClick={() => { setAccentColor(c); applyBranding({ accentColor: c }); markBrandingDirty(); }}
+                            className="h-11 w-11 rounded-full border-2"
+                            style={{ background: c, borderColor: accentColor === c ? '#fff' : 'transparent', boxShadow: accentColor === c ? `0 0 0 2px ${c}` : undefined }} />
+                    ))}
+                    <input type="color" value={accentColor} disabled={pageCtx.isReadOnly}
+                        onChange={(e) => { setAccentColor(e.target.value); applyBranding({ accentColor: e.target.value }); markBrandingDirty(); }}
+                        className="h-11 w-16 cursor-pointer rounded bg-transparent" />
+                    <span className="text-sm">{accentColor}</span>
+                </div>
+                <SettingItemDesc>Farbe wirkt sofort als Vorschau. Danach unten speichern.</SettingItemDesc>
+            </SettingItem>
+            </div>
         </SettingsCardShell>
     )
 }

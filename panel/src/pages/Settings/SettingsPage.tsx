@@ -224,13 +224,13 @@ export default function SettingsPage() {
                     className="w-full"
                 >
                     <TabsList
-                        className="max-xs:sticky max-xs:top-navbarvh z-10 flex-wrap h-[unset] max-xs:w-full max-xs:rounded-none"
+                        className="max-xs:sticky max-xs:top-navbarvh z-10 h-[unset] max-xs:w-full max-xs:flex-nowrap max-xs:justify-start max-xs:overflow-x-auto max-xs:rounded-none"
                     >
                         {settingsTabs.map((tab) => (
                             <TabsTrigger
                                 key={tab.ctx.tabId}
                                 value={tab.ctx.tabId}
-                                className="hover:text-primary"
+                                className="shrink-0 hover:text-primary"
                             >
                                 {/* FIXME:NEXT:UPDATE remove */}
                                 {tab.ctx.tabName === 'Whitelist' ? 'Allowlist' : tab.ctx.tabName}

@@ -29,7 +29,7 @@ const TxAdminLogo: React.FC<TxAdminLogoProps & { branding?: any }> = ({ branding
 
 const StyledRoot = styled(Box, { shouldForwardProp: (p) => p !== 'accent' })<{ accent?: string }>(({ accent = '#38b6ff' }) => ({
   height: "fit-content",
-  background: "linear-gradient(165deg, rgba(10,60,130,0.97) 0%, rgba(6,24,46,0.98) 45%, rgba(4,16,34,0.98) 100%)",
+  background: `linear-gradient(165deg, color-mix(in srgb, ${accent} 62%, rgba(0,0,0,0.97)) 0%, color-mix(in srgb, ${accent} 28%, rgba(0,0,0,0.98)) 45%, color-mix(in srgb, ${accent} 14%, rgba(0,0,0,0.98)) 100%)`,
   width: 340,
   borderRadius: 20,
   border: `2px solid ${accent}`,

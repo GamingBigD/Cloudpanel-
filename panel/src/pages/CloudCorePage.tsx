@@ -24,7 +24,7 @@ export default function CloudCorePage() {
     return rows.slice(-60).map((r:any,i:number)=>`${i*3},${42-(Number(r.cpu)||0)/max*40}`).join(' '); },[data]);
   if(!data) return <div className="p-5 text-white">CloudCore lädt… {msg}</div>;
   return <div className="flex w-full min-w-0 flex-col gap-4 pb-24 md:pb-4">
-    <div className="rounded-3xl bg-gradient-to-br from-blue-600 via-blue-700 to-blue-950 p-5 text-white shadow-xl">
+    <div className="rounded-3xl p-5 text-white shadow-xl" style={{background:`linear-gradient(135deg, ${form.accentColor}, #020617 130%)`}}>
       <div className="flex items-center gap-4">{form.logo&&<img src={form.logo} className="h-16 w-16 rounded-2xl object-cover" alt="Logo"/>}
       <div><div className="text-sm text-blue-100">CloudCore Panel</div><div className="text-2xl font-extrabold">{form.serverName||'Dein Server'}</div>
       <div className="text-sm text-blue-100">{data.credits}</div></div></div>
@@ -43,7 +43,7 @@ export default function CloudCorePage() {
         <input className="w-full rounded-xl bg-slate-950/70 p-3" placeholder="Servername" value={form.serverName} onChange={e=>setForm({...form,serverName:e.target.value})}/>
         <input className="mt-2 w-full text-sm" type="file" accept="image/*" onChange={e=>onLogo(e.target.files?.[0])}/>
         <label className="mt-3 flex items-center gap-3 text-sm">Panel-Farbe
-          <input type="color" value={form.accentColor} onChange={e=>setForm({...form,accentColor:e.target.value})} className="h-10 w-16 cursor-pointer rounded bg-transparent"/>
+          <input type="color" value={form.accentColor} onChange={e=>{setForm({...form,accentColor:e.target.value});applyBranding({accentColor:e.target.value});}} className="h-10 w-16 cursor-pointer rounded bg-transparent"/>
           <span>{form.accentColor}</span></label>
         <div className="mt-1 text-xs text-blue-200">Name, Logo und Farbe wirken auf Login, Dashboard und In-Game-Menü. © CloudCore Systems bleibt klein sichtbar. Auch in Einstellungen → Allgemein einstellbar.</div>
         <div className="mt-3 grid grid-cols-2 gap-2 text-sm">{Object.entries(form.security||{}).map(([k,v]:any)=>
@@ -56,7 +56,7 @@ export default function CloudCorePage() {
       <Card title="Performance" icon={Gauge}><div className="text-sm">CPU {perf?.cpu??'—'}% · RAM {perf?.ram??'—'}% · Spieler {perf?.players??data.map.players.length}</div>
         <svg viewBox="0 0 180 45" className="mt-2 h-20 w-full"><polyline fill="none" stroke="#38bdf8" strokeWidth="2" points={spark}/></svg>
         <Link className="text-blue-300 underline" href="/">Dashboard-Graphen öffnen</Link></Card>
-      <Card title="Live-Karte" icon={MapPin}><div className="relative h-48 overflow-hidden rounded-2xl bg-[radial-gradient(circle_at_35%_35%,#1d4ed8,#020617_65%)]">
+      <Card title="Live-Karte" icon={MapPin}><div className="relative h-48 overflow-hidden rounded-2xl bg-[radial-gradient(circle_at_35%_35%,var(--cc-accent),#020617_65%)]">
         {data.map.players.map((p:any,i:number)=><span key={p.netid} title={p.displayName} className="absolute h-3 w-3 rounded-full bg-cyan-300 ring-4 ring-cyan-300/30" style={{left:`${15+(i*17)%70}%`,top:`${20+(i*23)%60}%`}}/>)}
         {!data.map.players.length&&<div className="absolute inset-0 grid place-items-center text-blue-100">Kein Spieler online</div>}</div>
         <div className="mt-2 text-sm text-blue-100">{data.map.note}</div></Card>

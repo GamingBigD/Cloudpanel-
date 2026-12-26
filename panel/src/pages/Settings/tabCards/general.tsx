@@ -173,12 +173,12 @@ export default function ConfigCardGeneral({ cardCtx, pageCtx }: SettingsCardProp
                 <div className="flex flex-wrap items-center gap-2">
                     {['#2563eb', '#0891b2', '#059669', '#7c3aed', '#db2777', '#ea580c', '#dc2626', '#0f172a'].map((c) => (
                         <button key={c} type="button" aria-label={`Farbe ${c}`} disabled={pageCtx.isReadOnly}
-                            onClick={() => { setAccentColor(c); markBrandingDirty(); }}
+                            onClick={() => { setAccentColor(c); applyBranding({ accentColor: c }); markBrandingDirty(); }}
                             className="h-10 w-10 rounded-full border-2"
                             style={{ background: c, borderColor: accentColor === c ? '#fff' : 'transparent', boxShadow: accentColor === c ? `0 0 0 2px ${c}` : undefined }} />
                     ))}
                     <input type="color" value={accentColor} disabled={pageCtx.isReadOnly}
-                        onChange={(e) => { setAccentColor(e.target.value); markBrandingDirty(); }}
+                        onChange={(e) => { setAccentColor(e.target.value); applyBranding({ accentColor: e.target.value }); markBrandingDirty(); }}
                         className="h-10 w-16 cursor-pointer rounded bg-transparent" />
                     <span className="text-sm">{accentColor}</span>
                 </div>

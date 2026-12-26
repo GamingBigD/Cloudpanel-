@@ -21,6 +21,7 @@ import {
 import { userHasPerm } from "../../utils/miscUtils";
 import { useSnackbar } from "notistack";
 import { useTooltip } from "../../provider/TooltipProvider";
+import { useServerCtxValue } from "../../state/server.state";
 
 const PREFIX = 'MenuListItem';
 
@@ -31,12 +32,12 @@ const classes = {
   overrideText: `${PREFIX}-overrideText`
 };
 
-const Root = styled('div')(({ theme }) => ({
+const Root = styled('div', { shouldForwardProp: (p) => p !== 'accent' })<{ accent?: string }>(({ theme, accent = '#38b6ff' }) => ({
   [`& .${classes.root}`]: {
     borderRadius: 12,
     marginBottom: 4,
-    background: "linear-gradient(90deg, rgba(14,70,140,0.55), rgba(8,38,78,0.55))",
-    border: "1px solid rgba(56,182,255,0.28)",
+    background: `linear-gradient(90deg, color-mix(in srgb, ${accent} 38%, transparent), color-mix(in srgb, ${accent} 18%, transparent))`,
+    border: `1px solid color-mix(in srgb, ${accent} 35%, transparent)`,
   },
 
   [`& .${classes.rootDisabled}`]: {
@@ -45,7 +46,7 @@ const Root = styled('div')(({ theme }) => ({
   },
 
   [`& .${classes.icon}`]: {
-    color: "#38b6ff", filter: "drop-shadow(0 0 6px rgba(56,182,255,0.8))",
+    color: accent, filter: `drop-shadow(0 0 6px ${accent})`,
   },
 
   [`& .${classes.overrideText}`]: {
@@ -75,6 +76,7 @@ export const MenuListItem: React.FC<MenuListItemProps> = memo(
       : true;
     const { enqueueSnackbar } = useSnackbar();
     const { setTooltipText } = useTooltip();
+    const serverCtx = useServerCtxValue();
 
     const handleEnter = (): void => {
       if (!selected) return;
@@ -116,7 +118,7 @@ export const MenuListItem: React.FC<MenuListItemProps> = memo(
     });
 
     return (
-      <Root ref={divRef}>
+      <Root ref={divRef} accent={serverCtx.branding?.accentColor}>
         <ListItemButton
           onClick={() => onSelect()}
           className={isUserAllowed ? classes.root : classes.rootDisabled}
@@ -161,6 +163,7 @@ export const MenuListItemMulti: React.FC<MenuListItemMultiProps> = memo(
     const userPerms = usePermissionsValue();
     const { enqueueSnackbar } = useSnackbar();
     const { setTooltipText } = useTooltip();
+    const serverCtx = useServerCtxValue();
 
     const isUserAllowed = requiredPermission && userHasPerm(requiredPermission, userPerms);
 
@@ -243,7 +246,7 @@ export const MenuListItemMulti: React.FC<MenuListItemMultiProps> = memo(
     });
 
     return (
-      <Root ref={divRef}>
+      <Root ref={divRef} accent={serverCtx.branding?.accentColor}>
         <ListItemButton
           className={isUserAllowed ? classes.root : classes.rootDisabled}
           dense

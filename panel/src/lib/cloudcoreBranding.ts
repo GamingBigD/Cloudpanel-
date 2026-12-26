@@ -37,9 +37,31 @@ export function applyBranding(b: Partial<CloudBranding>) {
     current = { ...DEFAULT_BRANDING, ...current, ...b };
     if (!/^#[0-9a-f]{6}$/i.test(current.accentColor)) current.accentColor = DEFAULT_BRANDING.accentColor;
     const root = document.documentElement;
+    const hsl = hexToHsl(current.accentColor);
+    const hue = hsl.split(' ')[0];
     root.style.setProperty('--cc-accent', current.accentColor);
-    root.style.setProperty('--accent', hexToHsl(current.accentColor));
-    root.style.setProperty('--ring', hexToHsl(current.accentColor));
+    root.style.setProperty('--cc-accent-hsl', hsl);
+    // Wichtig: nicht nur --accent, sonst bleiben Buttons/Hintergrund fest blau.
+    root.style.setProperty('--primary', hsl);
+    root.style.setProperty('--accent', hsl);
+    root.style.setProperty('--ring', hsl);
+    if (root.classList.contains('dark')) {
+        root.style.setProperty('--background', `${hue} 65% 7%`);
+        root.style.setProperty('--card', `${hue} 55% 13%`);
+        root.style.setProperty('--popover', `${hue} 60% 10%`);
+        root.style.setProperty('--secondary', `${hue} 45% 22%`);
+        root.style.setProperty('--muted', `${hue} 50% 16%`);
+        root.style.setProperty('--border', `${hue} 60% 28%`);
+        root.style.setProperty('--input', `${hue} 45% 24%`);
+    } else {
+        root.style.setProperty('--background', `${hue} 33% 97%`);
+        root.style.setProperty('--card', `${hue} 16% 95%`);
+        root.style.setProperty('--popover', `${hue} 33% 97%`);
+        root.style.setProperty('--secondary', `${hue} 7% 86%`);
+        root.style.setProperty('--muted', `${hue} 5% 85%`);
+        root.style.setProperty('--border', `${hue} 20% 78%`);
+        root.style.setProperty('--input', `${hue} 7% 86%`);
+    }
     document.title = current.serverName ? `${current.serverName} · CloudCore Panel` : 'CloudCore Panel';
     try { localStorage.setItem(KEY, JSON.stringify(current)); } catch {}
     window.dispatchEvent(new CustomEvent('cloudcore-branding', { detail: current }));
@@ -50,13 +72,19 @@ export const getBranding = () => current;
 export async function fetchBranding() {
     try {
         const base = window.txConsts?.isWebInterface ? '' : 'https://monitor/WebPipe';
-        const resp = await fetch(`${base}/cloudcore/branding`);
+        const resp = await fetch(`${base}/cloudcore/branding?t=${Date.now()}`, { cache: 'no-store' });
         const data = await resp.json();
         if (data?.branding) return applyBranding(data.branding);
     } catch {}
     return applyBranding({});
 }
-export const initBranding = () => { applyBranding({}); fetchBranding(); };
+export const initBranding = () => {
+    applyBranding({});
+    fetchBranding();
+    // Hell/Dunkel-Wechsel setzt Klassen neu -> Farbflaechen danach wieder anwenden.
+    new MutationObserver(() => applyBranding({}))
+        .observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+};
 
 export function useBranding() {
     const [b, setB] = useState<CloudBranding>(current);

@@ -279,7 +279,34 @@
     } */
 }
 
-/* CloudCore Panel - kraeftiges Blau, App-Karten */
-body{background:radial-gradient(900px 500px at 80% -10%,hsl(217 100% 45%/.35),transparent 60%),hsl(var(--background));}
-.dark .bg-card,.dark [class*='bg-card']{box-shadow:0 10px 30px hsl(222 80% 3%/.45);}
+/* CloudCore Panel - gewaehlte Panel-Farbe, App-Karten */
+:root{--cc-accent:#2563eb;}
+body{background:radial-gradient(900px 500px at 80% -10%,color-mix(in srgb,var(--cc-accent) 35%,transparent),transparent 60%),hsl(var(--background));}
+.dark .bg-card,.dark [class*='bg-card']{box-shadow:0 10px 30px color-mix(in srgb,var(--cc-accent) 25%,black);}
+/* Alte feste Blau-Klassen der CloudCore-Seiten folgen jetzt der Panel-Farbe. */
+.bg-blue-500{background-color:color-mix(in srgb,var(--cc-accent) 85%,white)!important}
+.bg-blue-600{background-color:var(--cc-accent)!important}
+.bg-blue-800{background-color:color-mix(in srgb,var(--cc-accent) 65%,black)!important}
+.bg-blue-950{background-color:color-mix(in srgb,var(--cc-accent) 22%,black)!important}
+.bg-blue-900\/40{background-color:color-mix(in srgb,var(--cc-accent) 18%,transparent)!important}
+.bg-blue-900\/50{background-color:color-mix(in srgb,var(--cc-accent) 24%,transparent)!important}
+.bg-blue-950\/60{background-color:color-mix(in srgb,var(--cc-accent) 16%,rgba(0,0,0,.55))!important}
+.bg-blue-950\/70{background-color:color-mix(in srgb,var(--cc-accent) 18%,rgba(0,0,0,.62))!important}
+.bg-blue-950\/95{background-color:color-mix(in srgb,var(--cc-accent) 20%,rgba(0,0,0,.88))!important}
+.hover\:bg-blue-100:hover{background-color:color-mix(in srgb,var(--cc-accent) 15%,white)!important}
+.hover\:bg-blue-400:hover{background-color:color-mix(in srgb,var(--cc-accent) 75%,white)!important}
+.hover\:bg-blue-500:hover{background-color:color-mix(in srgb,var(--cc-accent) 88%,white)!important}
+.hover\:bg-blue-600:hover{background-color:var(--cc-accent)!important}
+.text-blue-100{color:color-mix(in srgb,var(--cc-accent) 18%,white)!important}
+.text-blue-200{color:color-mix(in srgb,var(--cc-accent) 35%,white)!important}
+.text-blue-300,.placeholder\:text-blue-300::placeholder{color:color-mix(in srgb,var(--cc-accent) 55%,white)!important}
+.text-blue-400{color:color-mix(in srgb,var(--cc-accent) 80%,white)!important}
+.text-blue-800{color:color-mix(in srgb,var(--cc-accent) 70%,black)!important}
+.border-blue-400\/40{border-color:color-mix(in srgb,var(--cc-accent) 40%,transparent)!important}
+.border-blue-500\/30{border-color:color-mix(in srgb,var(--cc-accent) 30%,transparent)!important}
+.border-blue-500\/40{border-color:color-mix(in srgb,var(--cc-accent) 40%,transparent)!important}
+.shadow-blue-600\/40{--tw-shadow-color:color-mix(in srgb,var(--cc-accent) 40%,transparent)!important}
+.shadow-blue-950\/30{--tw-shadow-color:color-mix(in srgb,var(--cc-accent) 15%,rgba(0,0,0,.3))!important}
+.shadow-blue-950\/60{--tw-shadow-color:color-mix(in srgb,var(--cc-accent) 20%,rgba(0,0,0,.6))!important}
+.bg-gradient-to-br.from-blue-600,.bg-gradient-to-br.from-blue-500{background-image:linear-gradient(to bottom right,var(--cc-accent),color-mix(in srgb,var(--cc-accent) 45%,black))!important}
 @media (max-width:767px){body{padding-bottom:4.5rem;}}

@@ -14,7 +14,7 @@ export default function CloudCorePage() {
   const [form,setForm]=useState<any>({serverName:'',logo:'',security:{}});
   const load=async()=>{ const d=await fetcher('/cloudcore/status'); setData(d); setForm((f:any)=>({...f,serverName:d.branding.serverName,logo:d.branding.logo,security:d.security})); };
   const loadLogs=async()=>setLogs(await fetcher(`/cloudcore/logs?q=${encodeURIComponent(q)}&level=${level}&limit=300`));
-  useEffect(()=>{load().catch(e=>setMsg(String(e.message||e))); loadLogs().catch(()=>{}); const id=setInterval(()=>load().catch(()=>{}),15000); return ()=>clearInterval(id);},[]);
+  useEffect(()=>{load().catch(e=>setMsg(String(e.message||e))); loadLogs().catch(()=>{}); const id=setInterval(()=>{ if(!document.hidden) load().catch(()=>{}); },30000); return ()=>clearInterval(id);},[]);
   const save=async()=>{ const d=await fetcher('/cloudcore/settings',{method:'POST',body:form}); if(d.error)setMsg(d.error); else {setMsg('Gespeichert'); load();} };
   const archive=async()=>{ const d=await fetcher('/cloudcore/archive',{method:'POST',body:{}}); setLogs((l:any)=>({...l,archive:d.archive||[]})); setMsg(d.error||'Log-Archiv erstellt'); };
   const onLogo=(file?:File)=>{ if(!file)return; const r=new FileReader(); r.onload=()=>setForm((f:any)=>({...f,logo:String(r.result)})); r.readAsDataURL(file); };

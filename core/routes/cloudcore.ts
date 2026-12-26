@@ -6,8 +6,29 @@ import { AuthedCtx } from '@modules/WebServer/ctxTypes';
 const dataDir = () => txEnv.profileSubPath('data');
 const cloudFile = () => path.join(dataDir(), 'cloudcore.json');
 const legacySettingsFile = () => path.join(dataDir(), 'settings.json');
+// RAM/CPU: JSON nur neu parsen, wenn sich die Datei geaendert hat (mtime-Cache)
+const jsonCache = new Map<string, { mtimeMs: number, data: any }>();
 const readJson = (file: string, fallback: any) => {
-    try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return fallback; }
+    try {
+        const mtimeMs = fs.statSync(file).mtimeMs;
+        const hit = jsonCache.get(file);
+        if (hit && hit.mtimeMs === mtimeMs) return hit.data;
+        const data = JSON.parse(fs.readFileSync(file, 'utf8'));
+        jsonCache.set(file, { mtimeMs, data });
+        return data;
+    } catch { return fallback; }
+};
+// RAM: von Log-Dateien nur die letzten 512KB lesen statt komplett
+const readTailLines = (file: string, maxBytes = 512 * 1024) => {
+    const fd = fs.openSync(file, 'r');
+    try {
+        const size = fs.fstatSync(fd).size;
+        const start = Math.max(0, size - maxBytes);
+        const buf = Buffer.alloc(size - start);
+        fs.readSync(fd, buf, 0, buf.length, start);
+        const lines = buf.toString('utf8').split(/\r?\n/).filter(Boolean);
+        return start > 0 ? lines.slice(1) : lines;
+    } finally { fs.closeSync(fd); }
 };
 const writeJson = (file: string, data: any) => {
     fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -46,7 +67,7 @@ function economy() {
 }
 function performance() {
     const rows = readJson(path.join(dataDir(), 'performance_history.json'), []);
-    return { history: Array.isArray(rows) ? rows.slice(-288) : [], latest: Array.isArray(rows) ? rows[rows.length - 1] || null : null };
+    return { history: Array.isArray(rows) ? rows.slice(-120) : [], latest: Array.isArray(rows) ? rows[rows.length - 1] || null : null };
 }
 function logFiles() {
     const dirs = [txEnv.profileSubPath('logs'), dataDir()];
@@ -59,7 +80,7 @@ function logFiles() {
 function readLogs(query = '', level = 'all', limit = 300) {
     const lines: string[] = [];
     for (const file of logFiles()) {
-        try { lines.push(...fs.readFileSync(file, 'utf8').split(/\r?\n/).filter(Boolean).slice(-3000)); } catch {}
+        try { lines.push(...readTailLines(file).slice(-2000)); } catch {}
     }
     const q = query.toLowerCase();
     const filtered = lines.filter((line) => {
@@ -171,7 +192,7 @@ function adminLogActivity() {
     try { files = fs.readdirSync(dir).filter((f) => /^admin(_.*)?\.log$/.test(f)).sort().slice(-3); } catch {}
     for (const f of files) {
         let lines: string[] = [];
-        try { lines = fs.readFileSync(path.join(dir, f), 'utf8').split(/\r?\n/); } catch { continue; }
+        try { lines = readTailLines(path.join(dir, f), 1024 * 1024); } catch { continue; }
         for (const line of lines.slice(-8000)) {
             const m = /^\[(\d{2}:\d{2}:\d{2})\]\[([^\]]+)\]\s?(.*)$/.exec(line);
             if (!m) continue;

@@ -27,7 +27,7 @@ export default class FXServerLogger extends LoggerBase {
     private readonly transformer = new ConsoleTransformer();
     private fileBuffer = '';
     private recentBuffer = '';
-    private readonly recentBufferMaxSize = 256 * 1024; //kb
+    private readonly recentBufferMaxSize = 128 * 1024; // RAM: Console-Buffer halbiert //kb
     private readonly recentBufferTrimSliceSize = 32 * 1024; //how much will be cut when overflows
 
     constructor(basePath: string, lrProfileConfig: RfsOptions | false) {
@@ -39,7 +39,7 @@ export default class FXServerLogger extends LoggerBase {
             // compress: 'gzip',
             interval: '1d',
             maxFiles: 7,
-            maxSize: '5G',
+            maxSize: '200M', // RAM/Disk: Log-Rotation begrenzt statt 5G
         };
         super(basePath, 'fxserver', lrDefaultOptions, lrProfileConfig);
 

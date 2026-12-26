@@ -66,7 +66,7 @@ export default defineConfig(({ command }) => {
         baseConfig.build.rollupOptions.input = './src/main.tsx'; // overwrite default .html entry
         return baseConfig;
     } else {
-        baseConfig.build.sourcemap = true;
+        baseConfig.build.sourcemap = false; // RAM/Deploy: keine 8MB Source-Map ausliefern
         return baseConfig;
     }
 })

@@ -100,12 +100,12 @@ export const getPublishVersion = (isOptional: boolean) => {
         const refRemoved = workflowRef.replace(/^(refs\/tags\/)?v/, '');
         const parsedVersion = new SemVer(refRemoved);
         const isPreRelease = parsedVersion.prerelease.length > 0;
-        const potentialExpiration = new Date().setUTCHours(24 * config.preReleaseExpirationDays, 0, 0, 0);
         console.log(`txAdmin version ${parsedVersion.version}.`);
         return {
             txVersion: parsedVersion.version,
             isPreRelease,
-            preReleaseExpiration: isPreRelease ? potentialExpiration.toString() : '0',
+            // CloudCore Panel: Beta builds never expire, no license lock (MIT)
+            preReleaseExpiration: '0',
         };
     } catch (error) {
         console.error('Version setup failed: ' + error.message);

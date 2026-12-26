@@ -77,3 +77,4 @@ export {
 } from './devDebug.js';
 
 export { cloudcore_status, cloudcore_branding, cloudcore_logs, cloudcore_archive, cloudcore_settings, cloudcore_admins, cloudcore_resources, cloudcore_discord, cloudcore_discord_test } from './cloudcore';
+export { cloudcore_cfg_list, cloudcore_cfg_get, cloudcore_cfg_save } from './cloudcore-cfg';

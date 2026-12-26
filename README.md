@@ -42,9 +42,9 @@
 | :---: | :---: | :---: |
 | <img src="docs/screenshots/einstellungen-handy.png" alt="Einstellungen Handy" width="260"> | <img src="docs/screenshots/ban-vorlagen-handy.png" alt="Ban-Vorlagen Handy" width="260"> | <img src="docs/screenshots/ingame-rahmen-blau.png" alt="In-Game Panel blauer Rahmen" width="260"> |
 
-| RAM-Optimierung |
+| CFG-Editor | RAM-Optimierung |
 | :---: |
-| <img src="docs/screenshots/ram-optimierung.png" alt="RAM Vergleich" width="320"> |
+| <img src="docs/screenshots/cfg-editor-handy.png" alt="CFG-Editor Handy" width="260"> | <img src="docs/screenshots/ram-optimierung.png" alt="RAM Vergleich" width="320"> |
 
 ### Features
 
@@ -74,6 +74,11 @@
   (Bot-Zugang, Kanal & Test, Status-Nachricht, Rollen & Whitelist),
   Testnachricht über den Bot (kein Webhook nötig), Kanal-Dropdown, deutsche Nachrichten-Vorschau,
   Rollen-Chips zum Kopieren der Rollen-ID. Token wird nie im Klartext gezeigt.
+- **CFG-Editor für alle .cfg:** erkennt automatisch jede `.cfg` im Server-Datenpfad
+  (server.cfg, permissions.cfg, voice.cfg …), Liste mit Suche, Editor mit Farben und
+  Zeilennummern, Backup vor jedem Speichern, Fehlerprüfung (Anführungszeichen,
+  fehlende exec-Dateien, `ensure monitor`-Warnung), Secret-Werte maskiert,
+  Handy-tauglich, Recht `server.cfg.editor`.
 - **Ban-Vorlagen auf Deutsch:** 8 Standard-Vorlagen (RDM, VDM, Fail RP, Beleidigung,
   Bugusing, Cheating, Werbung, Combat Logging) mit Zeiten – greifen nur, wenn noch
   keine eigenen Vorlagen gespeichert sind; vorhandene werden nie überschrieben.
@@ -219,6 +224,11 @@ das Panel genauso weiter.
   (bot access, channel & test, status message, roles & whitelist),
   bot test message (no webhook needed), channel dropdown, German message preview,
   role chips to copy role IDs. Token is never shown in plain text.
+- **CFG editor for every .cfg:** auto-detects any `.cfg` in the server data path
+  (server.cfg, permissions.cfg, voice.cfg …), searchable list, editor with syntax
+  colors and line numbers, backup before every save, error checks (quotes, missing
+  exec files, `ensure monitor` warning), secret values masked, mobile-friendly,
+  `server.cfg.editor` permission.
 - **German ban templates:** 8 default templates (RDM, VDM, fail RP, insults,
   bug abuse, cheating, advertising, combat logging) with durations – only applied
   when no custom templates are saved yet; existing ones are never overwritten.

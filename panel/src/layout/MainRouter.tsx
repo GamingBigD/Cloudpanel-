@@ -25,6 +25,7 @@ import CloudCorePage from "@/pages/CloudCorePage";
 import AdminsPage from "@/pages/AdminsPage";
 import ResourcesPage from "@/pages/ResourcesPage";
 import AdvancedPage from "@/pages/AdvancedPage";
+import CfgEditorPage from "@/pages/CfgEditorPage";
 
 
 type RouteType = {
@@ -118,9 +119,9 @@ const allRoutes: RouteType[] = [
     },
     {
         path: '/server/cfg-editor',
-        title: 'CFG Editor',
+        title: 'CFG-Editor',
         permission: 'server.cfg.editor',
-        Page: <Iframe legacyUrl="cfgEditor" />
+        Page: <CfgEditorPage />
     },
     {
         path: '/server/setup',

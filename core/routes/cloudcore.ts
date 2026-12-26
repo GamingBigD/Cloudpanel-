@@ -2,7 +2,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import { SYM_SYSTEM_AUTHOR } from '@lib/symbols';
 import path from 'node:path';
-import { txEnv } from '@core/globalData';
+import { txEnv, txHostConfig } from '@core/globalData';
+import { RECIPE_DEPLOYER_VERSION } from '@core/deployer/index';
 import { AuthedCtx } from '@modules/WebServer/ctxTypes';
 
 const dataDir = () => txEnv.profileSubPath('data');
@@ -561,5 +562,26 @@ export async function cloudcore_allowlist(ctx: AuthedCtx) {
     ctx.send({
         mode: txConfig.whitelist.mode,
         hasWhitelistPermission: ctx.admin.hasPermission('players.whitelist'),
+    });
+}
+
+// Setup-Seite: nur die bisherigen Setup-Daten fuer die sortierte Oberflaeche
+// (Schritte/Funktionen bleiben die bisherigen /setup/:action-Endpunkte).
+export async function cloudcore_setup(ctx: AuthedCtx) {
+    if (!ctx.admin.isMaster) {
+        return ctx.send({ error: 'Du musst Master-Admin sein, um die Setup-Seite zu nutzen.' });
+    }
+    const storedConfig = txCore.configStore.getStoredConfig();
+    ctx.send({
+        configState: txManager.configState,
+        serverName: storedConfig.general?.serverName || txConfig.general.serverName || '',
+        skipServerName: !!(storedConfig.general?.serverName),
+        dataPath: txHostConfig.dataPath,
+        hasCustomDataPath: txHostConfig.hasCustomDataPath,
+        hostConfigSource: txHostConfig.sourceName,
+        forceGameName: txHostConfig.forceGameName ?? '',
+        deployerEngineVersion: RECIPE_DEPLOYER_VERSION,
+        currentDataPath: txConfig.server.dataPath || '',
+        currentCfgPath: txConfig.server.cfgPath || '',
     });
 }

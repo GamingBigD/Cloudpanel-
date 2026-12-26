@@ -50,6 +50,10 @@
 | :---: | :---: | :---: |
 | <img src="docs/screenshots/verlauf-handy.png" alt="Verlauf Admin-Aktionen Handy" width="260"> | <img src="docs/screenshots/widgets-handy.png" alt="Handy-Widgets Startseite" width="260"> | <img src="docs/screenshots/allowlist-handy.png" alt="Allowlist Handy" width="260"> |
 
+| Server-Setup |  |  |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/setup-handy.png" alt="Server-Setup Handy" width="260"> |  |  |
+
 ### Features
 
 #### CloudCore-Erweiterungen
@@ -93,6 +97,7 @@
   Pause, Verlauf (älter/neuer), Ansicht leeren, Download der gefilterten Einträge
   und Archiv (max. 14 Tage) – alles Bisherige bleibt, Deutsch, Handy, Panel-Farbe.
 - **Allowlist sortiert:** Anfragen und Freigaben als Karten auf Deutsch, Suche, Seitenwechsel, Freigeben/Ablehnen und Freigabe hinzufügen/entfernen — alle bisherigen Funktionen, Handy-tauglich, folgt der Panel-Farbe.
+- **Server-Setup sortiert:** Ersteinrichtung als native Seite statt Legacy-Iframe — 5 Schritte (Servername, Art der Einrichtung, Vorlage/Pfad, Daten-Speicherort/CFG, Fertig) als Karten auf Deutsch mit Fortschrittsbalken, alle bisherigen Optionen (beliebte Vorlagen, vorhandene Serverdaten, Vorlage per URL, eigene Vorlage), Handy-tauglich, folgt der Panel-Farbe. Ist der Server schon eingerichtet, zeigt die Seite den aktuellen Stand.
 - **Ban-Vorlagen auf Deutsch:** 8 Standard-Vorlagen (RDM, VDM, Fail RP, Beleidigung,
   Bugusing, Cheating, Werbung, Combat Logging) mit Zeiten – greifen nur, wenn noch
   keine eigenen Vorlagen gespeichert sind; vorhandene werden nie überschrieben.
@@ -215,6 +220,10 @@ das Panel genauso weiter.
 | :---: | :---: | :---: |
 | <img src="docs/screenshots/verlauf-handy.png" alt="History admin actions mobile" width="260"> | <img src="docs/screenshots/widgets-handy.png" alt="Mobile widgets home" width="260"> | <img src="docs/screenshots/allowlist-handy.png" alt="Allowlist mobile" width="260"> |
 
+| Server setup |  |  |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/setup-handy.png" alt="Server setup mobile" width="260"> |  |  |
+
 ### Features
 
 #### CloudCore additions
@@ -257,6 +266,7 @@ das Panel genauso weiter.
   with pause, history (older/newer), clear view, download of filtered entries
   and archive (max. 14 days) – everything previous remains, German, mobile, panel color.
 - **Tidy allowlist:** requests and approvals as German cards, search, pagination, approve/deny and add/remove approvals — all existing functions, mobile-friendly, follows the panel color.
+- **Tidy server setup:** first-time setup as a native page instead of the legacy iframe — 5 steps (server name, setup type, template/path, data location/CFG, finish) as German cards with a progress bar, all existing options (popular templates, existing server data, template via URL, custom template), mobile-friendly, follows the panel color. If the server is already set up, the page shows the current state.
 - **German ban templates:** 8 default templates (RDM, VDM, fail RP, insults,
   bug abuse, cheating, advertising, combat logging) with durations – only applied
   when no custom templates are saved yet; existing ones are never overwritten.

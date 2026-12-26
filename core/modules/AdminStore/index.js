@@ -550,7 +550,7 @@ export default class AdminStore {
         const structureIntegrityTest = jsonData.some((x) => {
             if (typeof x.name !== 'string' || x.name.length < 3) return true;
             if (typeof x.master !== 'boolean') return true;
-            if (typeof x.password_hash !== 'string' || !x.password_hash.startsWith('$2')) return true;
+            if (typeof x.password_hash !== 'string' || !(x.password_hash.startsWith('$2') || x.password_hash.startsWith('$argon2'))) return true;
             if (typeof x.providers !== 'object') return true;
             const providersTest = Object.keys(x.providers).some((y) => {
                 if (!Object.keys(this.providers).includes(y)) return true;

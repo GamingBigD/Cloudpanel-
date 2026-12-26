@@ -124,6 +124,9 @@ export default () => {
     router.get('/cloudcore/resources', apiAuthMw, routes.cloudcore_resources);
     router.get('/cloudcore/discord', apiAuthMw, routes.cloudcore_discord);
     router.post('/cloudcore/discord/test', apiAuthMw, routes.cloudcore_discord_test);
+    router.get('/cloudcore/server-log', apiAuthMw, routes.cloudcore_server_log);
+    router.post('/cloudcore/server-log/archive', apiAuthMw, routes.cloudcore_server_log_archive);
+    router.get('/cloudcore/server-log/archive', apiAuthMw, routes.cloudcore_server_log_archive_get);
     router.get('/cloudcore/cfg/list', apiAuthMw, routes.cloudcore_cfg_list);
     router.get('/cloudcore/cfg/get', apiAuthMw, routes.cloudcore_cfg_get);
     router.post('/cloudcore/cfg/save', apiAuthMw, routes.cloudcore_cfg_save);

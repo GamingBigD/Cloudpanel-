@@ -26,6 +26,7 @@ import AdminsPage from "@/pages/AdminsPage";
 import ResourcesPage from "@/pages/ResourcesPage";
 import AdvancedPage from "@/pages/AdvancedPage";
 import CfgEditorPage from "@/pages/CfgEditorPage";
+import ServerLogPage from "@/pages/ServerLogPage";
 
 
 type RouteType = {
@@ -115,7 +116,7 @@ const allRoutes: RouteType[] = [
         path: '/server/server-log',
         title: 'Server Log',
         permission: 'server.log.view',
-        Page: <Iframe legacyUrl="serverLog" />
+        Page: <ServerLogPage />
     },
     {
         path: '/server/cfg-editor',

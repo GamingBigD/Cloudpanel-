@@ -42,9 +42,9 @@
 | :---: | :---: | :---: |
 | <img src="docs/screenshots/einstellungen-handy.png" alt="Einstellungen Handy" width="260"> | <img src="docs/screenshots/ban-vorlagen-handy.png" alt="Ban-Vorlagen Handy" width="260"> | <img src="docs/screenshots/ingame-rahmen-blau.png" alt="In-Game Panel blauer Rahmen" width="260"> |
 
-| CFG-Editor | RAM-Optimierung |
-| :---: |
-| <img src="docs/screenshots/cfg-editor-handy.png" alt="CFG-Editor Handy" width="260"> | <img src="docs/screenshots/ram-optimierung.png" alt="RAM Vergleich" width="320"> |
+| CFG-Editor | Server-Protokoll | RAM-Optimierung |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/cfg-editor-handy.png" alt="CFG-Editor Handy" width="260"> | <img src="docs/screenshots/server-log-handy.png" alt="Server-Protokoll Handy" width="260"> | <img src="docs/screenshots/ram-optimierung.png" alt="RAM Vergleich" width="320"> |
 
 ### Features
 
@@ -79,6 +79,10 @@
   Zeilennummern, Backup vor jedem Speichern, Fehlerprüfung (Anführungszeichen,
   fehlende exec-Dateien, `ensure monitor`-Warnung), Secret-Werte maskiert,
   Handy-tauglich, Recht `server.cfg.editor`.
+- **Server-Protokoll verbessert:** Suche, Fehler-/Warnung-/Info-Filter mit Zählern,
+  Typ-Filter (Beitritt, Chat, Tod, Menü, Explosionen, Befehle, System), Live mit
+  Pause, Verlauf (älter/neuer), Ansicht leeren, Download der gefilterten Einträge
+  und Archiv (max. 14 Tage) – alles Bisherige bleibt, Deutsch, Handy, Panel-Farbe.
 - **Ban-Vorlagen auf Deutsch:** 8 Standard-Vorlagen (RDM, VDM, Fail RP, Beleidigung,
   Bugusing, Cheating, Werbung, Combat Logging) mit Zeiten – greifen nur, wenn noch
   keine eigenen Vorlagen gespeichert sind; vorhandene werden nie überschrieben.
@@ -229,6 +233,10 @@ das Panel genauso weiter.
   colors and line numbers, backup before every save, error checks (quotes, missing
   exec files, `ensure monitor` warning), secret values masked, mobile-friendly,
   `server.cfg.editor` permission.
+- **Improved server log:** search, error/warning/info filters with counters,
+  type filters (joins, chat, deaths, menu, explosions, commands, system), live
+  with pause, history (older/newer), clear view, download of filtered entries
+  and archive (max. 14 days) – everything previous remains, German, mobile, panel color.
 - **German ban templates:** 8 default templates (RDM, VDM, fail RP, insults,
   bug abuse, cheating, advertising, combat logging) with durations – only applied
   when no custom templates are saved yet; existing ones are never overwritten.

@@ -357,3 +357,104 @@ export async function cloudcore_discord_test(ctx: AuthedCtx) {
     if (result.ok) ctx.admin.logAction('Discord-Bot-Testnachricht gesendet');
     ctx.send({ ...result, kind: 'bot' });
 }
+
+// ---- CloudCore Server-Log-Seite ----
+// Alles Bisherige bleibt: Live/Verlauf (älter/neuer), Typ-Filter, Ansicht leeren.
+// Neu: Suche, Fehler/Warnung/Info, Live-Pause (Client), Download, Archiv (14 Tage).
+const SERVERLOG_TYPE_DE: Record<string, string> = {
+    playerJoining: 'Spieler beigetreten', playerJoinDenied: 'Beitritt abgelehnt',
+    playerDropped: 'Spieler verlassen', ChatMessage: 'Chat-Nachricht',
+    DeathNotice: 'Spieler gestorben', MenuEvent: 'Menü-Aktion',
+    explosionEvent: 'Explosion', CommandExecuted: 'Befehl ausgeführt',
+    LoggerStarted: 'Logger gestartet', DebugMessage: 'Debug-Nachricht',
+};
+function serverLogLevel(e: any): 'error' | 'warn' | 'info' {
+    const hay = `${e?.type || ''} ${e?.msg || ''}`;
+    if (/(error|fehler|exception|failed|crash)/i.test(hay)) return 'error';
+    if (/(warn|warning|denied|abgelehnt|dropped|disconnected|explosion)/i.test(hay)) return 'warn';
+    return 'info';
+}
+function formatServerLogLine(e: any) {
+    const time = new Date(e.ts).toLocaleString('de-DE');
+    const src = e?.src?.id ? `[${String(e.src.id).split('#')[1] || ''}] ${e.src.name}` : (e?.src?.name || 'System');
+    return `[${time}] [${serverLogLevel(e).toUpperCase()}] [${SERVERLOG_TYPE_DE[e.type] || e.type}] ${src}: ${e.msg}`;
+}
+function serverLogArchiveDir() { return path.join(dataDir(), 'cloudcore-logs'); }
+function serverLogArchiveList() {
+    try {
+        return fs.readdirSync(serverLogArchiveDir())
+            .filter((x) => /^server-.*\.log$/.test(x)).sort().reverse().slice(0, 14)
+            .map((name) => {
+                let sizeKb = 0; try { sizeKb = Math.round(fs.statSync(path.join(serverLogArchiveDir(), name)).size / 102.4) / 10; } catch {}
+                return { name, sizeKb };
+            });
+    } catch { return []; }
+}
+export async function cloudcore_server_log(ctx: AuthedCtx) {
+    if (!ctx.admin.testPermission('server.log.view', 'CloudCoreServerLog')) {
+        return ctx.send({ error: 'Du hast keine Berechtigung für das Server-Protokoll.' });
+    }
+    const q = String(ctx.query.q || '').toLowerCase().slice(0, 200);
+    const level = String(ctx.query.level || 'all');
+    const types = String(ctx.query.types || '').split(',').map((x) => x.trim()).filter(Boolean);
+    const limit = Math.min(Math.max(Number(ctx.query.limit || 500) || 500, 50), 2000);
+    const dir = String(ctx.query.dir || '');
+    const ref = Number(ctx.query.ref || 0);
+    const all: any[] = txCore.logger.server.getRecentBuffer() || [];
+    const matched = all.filter((e: any) => {
+        if (types.length && !types.includes(e.type)) return false;
+        if (level !== 'all' && serverLogLevel(e) !== level) return false;
+        if (q && !`${e?.src?.name || ''} ${e?.type || ''} ${SERVERLOG_TYPE_DE[e.type] || ''} ${e?.msg || ''}`.toLowerCase().includes(q)) return false;
+        return true;
+    });
+    let entries: any[]; let boundary = true;
+    if (dir === 'older' && ref > 0) {
+        const older = matched.filter((e: any) => e.ts < ref);
+        entries = older.slice(-limit); boundary = older.length <= limit;
+    } else if (dir === 'newer' && ref > 0) {
+        const newer = matched.filter((e: any) => e.ts > ref);
+        entries = newer.slice(0, limit); boundary = newer.length <= limit;
+    } else {
+        entries = matched.slice(-limit); boundary = matched.length <= limit;
+    }
+    const counts = { total: all.length, matched: matched.length, error: 0, warn: 0, info: 0 };
+    for (const e of all) counts[serverLogLevel(e)]++;
+    ctx.send({
+        entries: entries.map((e: any) => ({
+            ts: e.ts, type: e.type, typeLabel: SERVERLOG_TYPE_DE[e.type] || e.type,
+            level: serverLogLevel(e), srcName: e?.src?.name || 'System',
+            srcId: e?.src?.id || false, msg: String(e.msg || ''),
+        })),
+        counts, boundary,
+        fromTs: entries[0]?.ts || null, toTs: entries[entries.length - 1]?.ts || null,
+        archive: serverLogArchiveList(),
+        note: 'Live aktualisiert sich automatisch. Pause hält die Ansicht an, neue Einträge gehen nicht verloren.',
+    });
+}
+export async function cloudcore_server_log_archive(ctx: AuthedCtx) {
+    if (!ctx.admin.testPermission('server.log.view', 'CloudCoreServerLogArchive')) {
+        return ctx.send({ error: 'Du hast keine Berechtigung für das Server-Protokoll.' });
+    }
+    const dir = serverLogArchiveDir(); fs.mkdirSync(dir, { recursive: true });
+    const name = `server-${new Date().toISOString().slice(0, 10)}.log`;
+    const all: any[] = txCore.logger.server.getRecentBuffer() || [];
+    fs.writeFileSync(path.join(dir, name), all.map(formatServerLogLine).join('\n') + '\n', { mode: 0o600 });
+    // Archiv auf 14 Dateien begrenzen
+    try {
+        const files = fs.readdirSync(dir).filter((x) => /^server-.*\.log$/.test(x)).sort().reverse();
+        for (const old of files.slice(14)) fs.rmSync(path.join(dir, old), { force: true });
+    } catch {}
+    ctx.admin.logAction('Server-Log-Archiv erstellt');
+    ctx.send({ ok: true, name, entries: all.length, archive: serverLogArchiveList() });
+}
+export async function cloudcore_server_log_archive_get(ctx: AuthedCtx) {
+    if (!ctx.admin.testPermission('server.log.view', 'CloudCoreServerLogArchiveGet')) {
+        return ctx.send({ error: 'Du hast keine Berechtigung für das Server-Protokoll.' });
+    }
+    const name = path.basename(String(ctx.query.name || ''));
+    if (!/^server-[\w.-]+\.log$/.test(name)) return ctx.send({ error: 'Ungültiger Archivname.' });
+    try {
+        const content = fs.readFileSync(path.join(serverLogArchiveDir(), name), 'utf8').slice(-2 * 1024 * 1024);
+        ctx.send({ ok: true, name, content });
+    } catch { ctx.send({ error: 'Archiv nicht gefunden.' }); }
+}

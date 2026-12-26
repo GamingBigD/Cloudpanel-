@@ -77,7 +77,18 @@ const requiredHwidMatches = typeDefinedConfig({
 
 const templates = typeDefinedConfig({
     name: 'Ban Templates',
-    default: [],
+    //CloudCore: deutsche Standard-Vorlagen. Greifen nur, wenn noch keine
+    //eigenen Vorlagen gespeichert sind - vorhandene werden nie überschrieben.
+    default: [
+        { id: 'ccBanRdm0000000000001', reason: 'RDM – grundloses Töten anderer Spieler', duration: { value: 1, unit: 'days' } },
+        { id: 'ccBanVdm0000000000002', reason: 'VDM – grundloses Überfahren / Fahrzeug als Waffe', duration: { value: 1, unit: 'days' } },
+        { id: 'ccBanFailRp0000000003', reason: 'Fail RP – unrealistisches Rollenspiel', duration: { value: 12, unit: 'hours' } },
+        { id: 'ccBanBeleidigung00004', reason: 'Beleidigung – Beleidigung anderer Spieler oder Teammitglieder', duration: { value: 6, unit: 'hours' } },
+        { id: 'ccBanBugusing00000005', reason: 'Bugusing – Ausnutzen von Bugs oder Glitches', duration: { value: 3, unit: 'days' } },
+        { id: 'ccBanCheating00000006', reason: 'Cheating – Hacks, Mod-Menüs oder unerlaubte Software', duration: 'permanent' },
+        { id: 'ccBanWerbung000000007', reason: 'Werbung – Werbung für andere Server oder Projekte', duration: 'permanent' },
+        { id: 'ccBanCombatLogging008', reason: 'Combat Logging – Ausloggen während einer RP-Situation', duration: { value: 1, unit: 'days' } },
+    ] as BanTemplatesDataType[],
     validator: BanTemplatesDataSchema.array().transform(polishBanTemplatesArray),
     //NOTE: if someone messed with their templates and broke it, we don't want to wipe it all out
     fixer: SYM_FIXER_FATAL,

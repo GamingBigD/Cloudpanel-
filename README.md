@@ -1,87 +1,155 @@
 <p align="center">
-    <p align="center">
-        <img src="docs/banner.png">
-    </p>
-    <p align="center">
-        In 2019 <b>txAdmin</b> was created, with the objective of making FiveM server management accessible to everyone – no matter their skill level! <br/>
-        Today, <b>txAdmin</b> is <i>the</i> <b>full featured</b> web panel & in-game menu to Manage & Monitor your FiveM/RedM Server, in use by over <strong>29.000</strong> servers worldwide at any given time!
-    </p>
-    <p align="center">
-        Join our Discord Server: &nbsp; <a href="https://discord.gg/AFAAXzq"><img src="https://discordapp.com/api/guilds/577993482761928734/widget.png?style=shield"></img></a>
-    </p>
-    <p align="center">
-        <a href="https://zap-hosting.com/txadmin4" target="_blank" rel="noopener">
-            <img src="docs/zaphosting.png" alt="zap-hosting"></img>
-        </a>
-    </p>
+  <img src="docs/screenshots/login-desktop-deutsch.png" alt="CloudCore Panel – Login auf Deutsch" width="900">
 </p>
 
-## Main Features
-- Recipe-based Server Deployer: create a server in under 60 seconds! ([docs/recipe.md](docs/recipe.md))
-- Start/Stop/Restart your server instance or resources
-- Full-featured in-game admin menu:
-    - Player Mode: NoClip, God, SuperJump
-    - Teleport:  waypoint, coords and back
-    - Vehicle: Spawn, Fix, Delete, Boost
-    - Heal: yourself, everyone
-    - Send Announcements
-    - Reset World Area
-    - Show player IDs
-    - Player search/sort by distance, ID, name
-    - Player interactions: Go To, Bring, Spectate, Freeze
-    - Player troll: make drunk, set fire, wild attack
-    - Player ban/warn/dm
-- Access control:
-    - Login via Cfx.re or password
-    - Admin permission system ([docs/permissions.md](docs/permissions.md))
-    - Action logging
-- Discord Integration:
-    - Server configurable, persistent, auto-updated status embed
-    - Command to whitelist players
-    - Command to display player infos
-- Monitoring:
-    - Auto Restart FXServer on crash or hang
-    - Server’s CPU/RAM consumption
-    - Live Console (with log file, command history and search)
-    - Server threads performance chart with player count
-    - Server Activity Log (connections/disconnections, kills, chat, explosions and [custom commands](docs/custom-server-log.md))
-- Player Manager:
-    - [Warning system](https://www.youtube.com/watch?v=DeE0-5vtZ4E) & Ban system
-    - Whitelist system (Discord member, Discord Role, Approved License, Admin-only)
-    - Take notes about players
-    - Keep track of player's play and session time
-    - Self-contained player database (no MySQL required!)
-    - Clean/Optimize the database by removing old players, or bans/warns/whitelists
-- Real-time playerlist
-- Scheduled restarts with warning announcements and custom events ([docs/events.md](docs/events.md))
-- Translated into over 30 languages ([docs/translation.md](docs/translation.md))
-- FiveM's Server CFG editor & validator
-- Responsive web interface with Dark Mode 😎
-- And much more...
+<h1 align="center">CloudCore Panel</h1>
 
-Also, check our [Feature Graveyard](docs/feature-graveyard.md) for the features that are no longer among us (😔 RIP).
+<p align="center">
+  <b>Deutsches FiveM-/RedM-Server-Panel in kräftigem Blau</b><br>
+  App-Karten, Handy-Navigation, Admins-Verwaltung und CloudCore-Zusatzseite –<br>
+  als Fork von <a href="https://github.com/tabarra/txAdmin">txAdmin</a> (MIT).
+</p>
 
-## Running txAdmin
-- Since early 2020, **txAdmin is a component of FXServer, so there is no need to downloading or installing anything**.
-- To start txAdmin, simply run FXServer **without** any `+exec server.cfg` launch argument, and FXServer will automatically start txAdmin.
-- On first boot, a `txData` directory will be created to store txAdmin files, and you will need to open the URL provided in the console to configure your account and server.
+<p align="center">
+  <img alt="Lizenz: MIT" src="https://img.shields.io/badge/Lizenz-MIT-blue">
+  <img alt="Panel frei nutzbar" src="https://img.shields.io/badge/Panel-frei%20nutzbar-brightgreen">
+  <img alt="Keine Lizenzsperre" src="https://img.shields.io/badge/Keine-Lizenzsperre-brightgreen">
+  <img alt="Sprache: Deutsch" src="https://img.shields.io/badge/Sprache-Deutsch-blue">
+  <img alt="Port 40120" src="https://img.shields.io/badge/Port-40120-blue">
+</p>
 
-  
-## Configuration & Integrations
-- Most configuration can be done inside the txAdmin settings page, but some configs (such as TCP interface & port) are only available through  Environment Variables, please see [docs/env-config.md](docs/env-config.md).
-- You can listen to server events broadcasted by txAdmin to allow for custom behavior in your resources, please see [docs/events.md](docs/events.md).
+> **Frei nutzbar, keine Lizenzsperre:** Das CloudCore Panel basiert auf txAdmin und steht unter der
+> [MIT-Lizenz](LICENSE). Es gibt **keine Lizenzprüfung und keine Sperre** – das Panel läuft ohne
+> Lizenzkey. CloudCore Support & Updates sind optional und ändern daran nichts.
 
+---
 
-## Contributing & Development
-- All PRs should be based on the develop branch, including translation PRs.
-- Before putting effort for any significant PR, make sure to join our discord and talk to us, since the change you want to do might not have been done for a reason or there might be some required context.
-- If you want to build it or run from source, please check [docs/development.md](docs/development.md).
+## Screenshots
 
+| Dashboard (Handy, App-Karten) | Admins (Handy) | RAM-Optimierung |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/dashboard-handy-app-karten.png" alt="Dashboard Handy App-Karten" width="260"> | <img src="docs/screenshots/admins-handy.png" alt="Admins Handy" width="260"> | <img src="docs/screenshots/ram-optimierung.png" alt="RAM Vergleich" width="260"> |
 
-## License, Credits and Thanks
-- This project is licensed under the [MIT License](https://github.com/tabarra/txAdmin/blob/master/LICENSE);
-- ["Kick" button icons](https://www.flaticon.com/free-icon/users-avatar_8188385) made by __SeyfDesigner__ from [www.flaticon.com](https://www.flaticon.com);
-- Warning Sounds ([1](https://freesound.org/people/Ultranova105/sounds/136756/)/[2](https://freesound.org/people/Ultranova105/sounds/136754/)) made by __Ultranova105__ are licensed under [CC 3.0 BY](http://creativecommons.org/licenses/by/3.0/);
-- [Announcement Sound](https://freesound.org/people/IENBA/sounds/545495/) made by __IENBA__ is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/);
-- [Message Sound](https://freesound.org/people/Divinux/sounds/198414/) made by __Divinux__ is licensed under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/);
-- Especial thanks to everyone that contributed to this project, especially the very fine Discord folks that provide support for others;
+## Features
+
+### CloudCore-Erweiterungen
+- **Kräftiges Blau & App-Karten:** Dashboard mit Hero-Karte und App-Kacheln
+  (Konsole / Spieler / Einstellungen / Verlauf) statt großer Kästen.
+- **Komplett Deutsch:** Über 900 übersetzte Texte – Login, Übersicht, Spieler, Konsole,
+  Einstellungen, Dialoge, Fehlermeldungen und Handy-Navigation. Deutsch ist Standard,
+  die Sprache wird in **Einstellungen → Allgemein → Sprache** gewählt (keine Flaggen oben).
+- **Handy wie eine App:** Bottom-Navigation, ohne Zoomen lesbar, PC-Ansicht bleibt erhalten.
+- **Admins-Seite neu:** Admin-Karten mit Rolle (Master / Administrator / Moderator / Support /
+  Individuell), Suche und Rollen-Filter, Rechte einzeln als deutsche Chips,
+  Rollen-Vorlagen im Bearbeiten-Dialog, Aktivität aus dem echten Admin-Log,
+  letzter Login (Datum, Methode, Anzahl) und ehrlicher Sicherheits-Status
+  („Cfx-Login verknüpft“ oder „Nur Passwort“ – kein Fake-2FA).
+- **CloudCore-Seite (`/cloudcore`):** Console Pro / Logs mit Suche und Fehler-Filtern,
+  Wirtschaft (Cash / Bank / Schwarzgeld, reichste Spieler), Live-Karte,
+  Performance (CPU / RAM / Spieler mit Verlauf), Whitelist-Link, Logo-Upload und Servername.
+- **In-Game-Menü:** `/cloudcore` und `/cpanel` öffnen das Admin-Menü im Spiel.
+- **RAM-optimiert:** keine Source-Map im Live-Build, Polling mit Pause bei verstecktem Tab,
+  JSON-Cache, Logs nur als Tail lesen, begrenzte Console-Buffer und Graphen-Historie.
+  Gemessen auf dem Live-Server: Panel ca. **303 MB → 226 MB** RSS,
+  Server gesamt ca. **1268 MB → 1154 MB**.
+- **Login:** Benutzername/Passwort oder „Mit Cfx.re anmelden“.
+  Bestehende txAdmin-Konten aus `txdata/admins.json` werden übernommen –
+  kein neues PIN-Setup nötig, wenn schon ein Master existiert.
+
+### txAdmin-Basis (unverändert enthalten)
+- Server per Recipe in unter 60 Sekunden deployen ([docs/recipe.md](docs/recipe.md))
+- Server und Resources starten / stoppen / neustarten
+- Volles In-Game-Admin-Menü: NoClip, God, Teleport, Fahrzeuge, Heilen, Ankündigungen,
+  Spieler-IDs, Spieler suchen, Go To / Bring / Spectate / Freeze, Ban / Warn / DM
+- Zugriffskontrolle: Cfx.re- oder Passwort-Login, Admin-Rechtesystem
+  ([docs/permissions.md](docs/permissions.md)), Aktions-Logging
+- Discord-Integration: Status-Embed, Whitelist- und Spielerinfo-Befehle
+- Monitoring: Auto-Restart bei Crash/Hang, CPU-/RAM-Anzeige, Live-Konsole mit Suche,
+  Performance-Graphen, Server-Aktivitätslog
+- Spieler-Manager: Warn-/Ban-System, Whitelist, Notizen, Spielzeit, eigene Spieler-Datenbank
+  (kein MySQL nötig)
+- Geplante Neustarts mit Warnungen ([docs/events.md](docs/events.md))
+- `server.cfg`-Editor mit Validierung, Echtzeit-Spielerliste
+
+## Installation
+
+Das Panel läuft wie txAdmin als **`monitor`-Resource** direkt im FXServer.
+Es wird **nichts** in die `server.cfg` eingetragen – kein `ensure monitor`.
+
+### Voraussetzungen
+- FXServer (FiveM oder RedM), Linux oder Windows
+- Freier TCP-Port **40120** (Panel), Game-Port wie gewohnt (z. B. 30120)
+
+### Schritte
+1. **Backup machen:** alten `monitor`-Ordner und `txdata` sichern, Server stoppen
+   (am besten, wenn keine Spieler online sind).
+2. **Monitor ersetzen:** den gebauten Panel-Ordner an die Stelle des alten `monitor` kopieren:
+   ```text
+   <fxserver>/citizen/system_resources/monitor
+   ```
+   Beispiel Linux:
+   ```text
+   /home/FiveM/server/alpine/opt/cfx-server/citizen/system_resources/monitor
+   ```
+3. **txdata behalten:** `txdata/admins.json` (Admin-Konten) und
+   `txdata/default/config.json` (Server-Auswahl, Sprache `de`) bleiben bestehen.
+   Existiert schon ein Master-Konto, kommt **kein** PIN-Setup.
+   Nur bei komplett neuer Installation zeigt das Panel die PIN-Ersteinrichtung.
+4. **FXServer ohne `+exec` starten**, damit die native Monitor-Komponente das Panel startet:
+   ```bash
+   # richtig: ohne +exec server.cfg
+   ./run.sh
+   ```
+   Das Panel startet dann selbst den Game-Server mit der gewählten `server.cfg`.
+5. **Panel öffnen:**
+   ```text
+   http://<server-ip>:40120
+   ```
+   Mit Master-Konto (Benutzername/Passwort) oder Cfx.re einloggen.
+
+> **Wichtig bei FXServer-Updates:** Ein Artifact-Update kann den `monitor`-Ordner
+> durch das Standard-txAdmin ersetzen. Lege deshalb eine Backup-Kopie des
+> CloudCore-`monitor` außerhalb des FXServer-Ordners ab und stelle sie nach
+> einem Update wieder her.
+
+### Konfiguration
+- Die meisten Einstellungen stehen im Panel unter **Einstellungen**
+  (u. a. Sprache unter Allgemein, Servername und Logo auf der CloudCore-Seite).
+- Port/Interface und `txData`-Pfad lassen sich über `TXHOST_*`-Umgebungsvariablen
+  setzen, siehe [docs/env-config.md](docs/env-config.md).
+  Standard-Port ist **40120** (`TXHOST_TXA_PORT`).
+- Server-Events für eigene Resources: [docs/events.md](docs/events.md)
+
+### Aus dem Quellcode bauen
+```bash
+git clone https://github.com/GamingBigD/Cloudpanel-.git
+cd Cloudpanel-
+npm install
+npm run build
+```
+Der Build landet in `dist/` und wird als `monitor`-Ordner deployt
+(siehe [docs/development.md](docs/development.md)).
+
+## Support & Updates (optional)
+Das Panel ist frei und ohne Lizenzkey nutzbar. Wer möchte, bekommt über
+[CloudCore Systems](https://cloudcore-systems.de) optional Support, Hilfe bei der
+Einrichtung und Update-Hinweise. Das ist ein Zusatzangebot – ohne Support läuft
+das Panel genauso weiter.
+
+## Lizenz & Credits
+- **CloudCore Panel** ist ein Fork von **[txAdmin](https://github.com/tabarra/txAdmin)**
+  von André Tabarra und den txAdmin-Mitwirkenden. Alle txAdmin-Credits bleiben erhalten.
+- Lizenz: **[MIT](LICENSE)** – Copyright (c) 2019–2025 Take-Two Interactive Software, Inc.
+  Nutzung, Änderung und Weitergabe sind unter den MIT-Bedingungen erlaubt;
+  Copyright- und Lizenzhinweis müssen in Kopien enthalten bleiben.
+- ["Kick"-Button-Icons](https://www.flaticon.com/free-icon/users-avatar_8188385)
+  von __SeyfDesigner__ ([flaticon.com](https://www.flaticon.com))
+- Warn-Sounds ([1](https://freesound.org/people/Ultranova105/sounds/136756/) /
+  [2](https://freesound.org/people/Ultranova105/sounds/136754/))
+  von __Ultranova105__, [CC 3.0 BY](http://creativecommons.org/licenses/by/3.0/)
+- [Ankündigungs-Sound](https://freesound.org/people/IENBA/sounds/545495/)
+  von __IENBA__, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- [Nachrichten-Sound](https://freesound.org/people/Divinux/sounds/198414/)
+  von __Divinux__, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+- Danke an alle, die zu txAdmin beigetragen haben – und an die Discord-Community
+  für den Support.

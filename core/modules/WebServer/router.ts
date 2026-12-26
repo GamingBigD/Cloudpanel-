@@ -131,6 +131,7 @@ export default () => {
     router.get('/cloudcore/widgets', apiAuthMw, routes.cloudcore_widgets);
     router.get('/cloudcore/allowlist', apiAuthMw, routes.cloudcore_allowlist);
     router.get('/cloudcore/setup', apiAuthMw, routes.cloudcore_setup);
+    router.get('/cloudcore/deployer', apiAuthMw, routes.cloudcore_deployer);
     router.get('/cloudcore/cfg/list', apiAuthMw, routes.cloudcore_cfg_list);
     router.get('/cloudcore/cfg/get', apiAuthMw, routes.cloudcore_cfg_get);
     router.post('/cloudcore/cfg/save', apiAuthMw, routes.cloudcore_cfg_save);

@@ -585,3 +585,72 @@ export async function cloudcore_setup(ctx: AuthedCtx) {
         currentCfgPath: txConfig.server.cfgPath || '',
     });
 }
+
+// Deployer-Seite: nur die bisherigen Deployer-Daten fuer die sortierte
+// Oberflaeche (Steps 1-4 und /deployer/recipe/:action bleiben unveraendert).
+export async function cloudcore_deployer(ctx: AuthedCtx) {
+    if (!ctx.admin.isMaster) {
+        return ctx.send({ error: 'Du musst Master-Admin sein, um den Deployer zu nutzen.' });
+    }
+    const storedConfig = txCore.configStore.getStoredConfig();
+    const base: any = {
+        configState: txManager.configState,
+        serverName: storedConfig.general?.serverName || txConfig.general.serverName || '',
+        currentDataPath: txConfig.server.dataPath || '',
+        currentCfgPath: txConfig.server.cfgPath || '',
+        serverOnline: !!txCore.fxRunner.child?.isAlive,
+        hostConfigSource: txHostConfig.sourceName,
+    };
+    const dep: any = txManager.deployer;
+    if (txManager.configState !== 'deployer' || !dep?.step) {
+        return ctx.send({ ...base, step: null });
+    }
+    base.step = dep.step;
+    base.deploymentID = dep.deploymentID;
+    base.requireDBConfig = false;
+    base.defaults = {};
+    base.inputVars = [];
+    if (dep.step === 'review') {
+        base.recipe = {
+            isTrustedSource: dep.isTrustedSource,
+            name: dep.recipe.name,
+            author: dep.recipe.author,
+            description: dep.recipe.description,
+            raw: dep.recipe.raw,
+        };
+    } else if (dep.step === 'input') {
+        base.requireDBConfig = dep.recipe.requireDBConfig;
+        base.defaults = {
+            autofilled: Object.values(txHostConfig.defaults).some(Boolean),
+            license: txHostConfig.defaults.cfxKey ?? '',
+            mysqlHost: txHostConfig.defaults.dbHost ?? 'localhost',
+            mysqlPort: txHostConfig.defaults.dbPort ?? '3306',
+            mysqlUser: txHostConfig.defaults.dbUser ?? 'root',
+            mysqlPassword: txHostConfig.defaults.dbPass ?? '',
+            mysqlDatabase: txHostConfig.defaults.dbName ?? dep.deploymentID,
+        };
+        const recipeVars = dep.getRecipeVars();
+        base.inputVars = Object.keys(recipeVars).map((name) => ({
+            name,
+            value: recipeVars[name],
+            description: name === 'steam_webApiKey'
+                ? 'Der Steam Web API Key wird zur Authentifizierung der Spieler beim Beitritt genutzt. Du bekommst ihn unter https://steamcommunity.com/dev/apikey.'
+                : '',
+        }));
+    } else if (dep.step === 'run') {
+        base.deployPath = dep.deployPath;
+    } else if (dep.step === 'configure') {
+        const errorMessage = '# server.cfg nicht gefunden!\n# Das bedeutet wahrscheinlich, dass du sie vor dem Weiter-Klick geloescht hast.\n# Abbrechen und Deployer neu starten,\n# oder hier den Inhalt der server.cfg einfuegen.';
+        try {
+            base.serverCFG = fs.readFileSync(path.join(dep.deployPath, 'server.cfg'), 'utf8');
+            if (base.serverCFG === '#save_attempt_please_ignore' || !base.serverCFG.length) {
+                base.serverCFG = errorMessage;
+            } else if (base.serverCFG.length > 10240) {
+                base.serverCFG = '# Diese Vorlage hat eine ./server.cfg ueber 10 KB erstellt, das sind wahrscheinlich die falschen Daten.\n# Bitte Vorlage pruefen und erneut versuchen.';
+            }
+        } catch {
+            base.serverCFG = errorMessage;
+        }
+    }
+    return ctx.send(base);
+}

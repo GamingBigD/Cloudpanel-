@@ -29,6 +29,7 @@ import CfgEditorPage from "@/pages/CfgEditorPage";
 import ServerLogPage from "@/pages/ServerLogPage";
 import AllowlistPage from "@/pages/AllowlistPage";
 import SetupPage from "@/pages/SetupPage";
+import DeployerPage from "@/pages/DeployerPage";
 
 
 type RouteType = {
@@ -134,9 +135,9 @@ const allRoutes: RouteType[] = [
     },
     {
         path: '/server/deployer',
-        title: 'Server Deployer',
+        title: 'Recipe-Deployer',
         permission: 'master', //FIXME: eithger change to all_permissions or create a new Setup/Deploy permission
-        Page: <Iframe legacyUrl="deployer" />
+        Page: <DeployerPage />
     },
     {
         path: '/advanced',

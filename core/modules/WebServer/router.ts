@@ -135,6 +135,9 @@ export default () => {
     router.get('/cloudcore/cfg/list', apiAuthMw, routes.cloudcore_cfg_list);
     router.get('/cloudcore/cfg/get', apiAuthMw, routes.cloudcore_cfg_get);
     router.post('/cloudcore/cfg/save', apiAuthMw, routes.cloudcore_cfg_save);
+    router.get('/cloudcore/live', apiAuthMw, routes.cloudcore_live);
+    router.post('/cloudcore/team', apiAuthMw, routes.cloudcore_team);
+    router.post('/cloudcore/world', apiAuthMw, routes.cloudcore_world);
 
     //Host routes
     router.get('/host/status', hostAuthMw, routes.host_status);

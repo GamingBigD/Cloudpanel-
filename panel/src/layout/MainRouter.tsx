@@ -22,6 +22,7 @@ import SettingsPage from "@/pages/Settings/SettingsPage";
 import UnauthorizedPage from "@/pages/UnauthorizedPage";
 import DiagnosticsPage from "@/pages/Diagnostics/DiagnosticsPage";
 import CloudCorePage from "@/pages/CloudCorePage";
+import LivePage from "@/pages/LivePage";
 import AdminsPage from "@/pages/AdminsPage";
 import ResourcesPage from "@/pages/ResourcesPage";
 import AdvancedPage from "@/pages/AdvancedPage";
@@ -98,6 +99,7 @@ const allRoutes: RouteType[] = [
     },
 
     { path: '/cloudcore', title: 'CloudCore', Page: <CloudCorePage /> },
+    { path: '/live', title: 'CloudCore Live', Page: <LivePage /> },
     //Server Routes
     {
         path: '/',

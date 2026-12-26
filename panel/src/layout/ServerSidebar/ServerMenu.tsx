@@ -87,6 +87,9 @@ export default function ServerMenu() {
                 <MenuNavLink href="/cloudcore">
                     <CloudIcon className="mr-2 h-4 w-4" />CloudCore
                 </MenuNavLink>
+                <MenuNavLink href="/live">
+                    <CloudIcon className="mr-2 h-4 w-4" />Live: Team & Wetter
+                </MenuNavLink>
                 <MenuNavLink href="/server/console" disabled={!hasPerm('console.view')}>
                     <ChevronRightSquareIcon className="mr-2 h-4 w-4" />Live Console
                 </MenuNavLink>

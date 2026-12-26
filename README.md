@@ -50,9 +50,9 @@
 | :---: | :---: | :---: |
 | <img src="docs/screenshots/verlauf-handy.png" alt="Verlauf Admin-Aktionen Handy" width="260"> | <img src="docs/screenshots/widgets-handy.png" alt="Handy-Widgets Startseite" width="260"> | <img src="docs/screenshots/allowlist-handy.png" alt="Allowlist Handy" width="260"> |
 
-| Server-Setup | Recipe-Deployer |  |
+| Server-Setup | Recipe-Deployer | CloudCore Live |
 | :---: | :---: | :---: |
-| <img src="docs/screenshots/setup-handy.png" alt="Server-Setup Handy" width="260"> | <img src="docs/screenshots/deployer-handy.png" alt="Recipe-Deployer Handy" width="260"> |  |
+| <img src="docs/screenshots/setup-handy.png" alt="Server-Setup Handy" width="260"> | <img src="docs/screenshots/deployer-handy.png" alt="Recipe-Deployer Handy" width="260"> | <img src="docs/screenshots/live-handy.png" alt="CloudCore Live Handy" width="260"> |
 
 ### Features
 
@@ -98,6 +98,7 @@
   und Archiv (max. 14 Tage) – alles Bisherige bleibt, Deutsch, Handy, Panel-Farbe.
 - **Allowlist sortiert:** Anfragen und Freigaben als Karten auf Deutsch, Suche, Seitenwechsel, Freigeben/Ablehnen und Freigabe hinzufügen/entfernen — alle bisherigen Funktionen, Handy-tauglich, folgt der Panel-Farbe.
 - **Recipe-Deployer sortiert:** Steps 1 bis 4 bleiben (Vorlage prüfen, Parameter eingeben, Vorlage ausführen, server.cfg konfigurieren) — Auswahl, Datenbank-Optionen, eigene Variablen, Fortschritt/Log und Abbrechen wie bisher, nur nativ statt Legacy-Iframe, Deutsch, Handy-tauglich, folgt der Panel-Farbe. Läuft kein Deployer, zeigt die Seite den aktuellen Stand mit Serverdaten-Ordner und CFG, ohne Config oder Verzeichnis zu ändern.
+- **CloudCore Live (`/live`, Realtime alle 3 Sekunden):** Team-Dienstplan mit Online-Status im Spiel (ID-/Name-Abgleich), Server-Gesundheit-Score 0–100 aus echten Werten (Server, RAM, CPU-Last, Festplatte, Fehler im Log, Abzüge transparent), Wetter & Zeit im Spiel steuern (14 Wetter, Uhrzeit, Zeit einfrieren, Übernahme alle 2 Sekunden, Bestätigung mit Spielerzahl) – Deutsch, Handy, Panel-Farbe, keine Fake-Werte.
 - **Server-Setup sortiert:** Ersteinrichtung als native Seite statt Legacy-Iframe — 5 Schritte (Servername, Art der Einrichtung, Vorlage/Pfad, Daten-Speicherort/CFG, Fertig) als Karten auf Deutsch mit Fortschrittsbalken, alle bisherigen Optionen (beliebte Vorlagen, vorhandene Serverdaten, Vorlage per URL, eigene Vorlage), Handy-tauglich, folgt der Panel-Farbe. Ist der Server schon eingerichtet, zeigt die Seite den aktuellen Stand.
 - **Ban-Vorlagen auf Deutsch:** 8 Standard-Vorlagen (RDM, VDM, Fail RP, Beleidigung,
   Bugusing, Cheating, Werbung, Combat Logging) mit Zeiten – greifen nur, wenn noch
@@ -221,9 +222,9 @@ das Panel genauso weiter.
 | :---: | :---: | :---: |
 | <img src="docs/screenshots/verlauf-handy.png" alt="History admin actions mobile" width="260"> | <img src="docs/screenshots/widgets-handy.png" alt="Mobile widgets home" width="260"> | <img src="docs/screenshots/allowlist-handy.png" alt="Allowlist mobile" width="260"> |
 
-| Server setup | Recipe deployer |  |
+| Server setup | Recipe deployer | CloudCore Live |
 | :---: | :---: | :---: |
-| <img src="docs/screenshots/setup-handy.png" alt="Server setup mobile" width="260"> | <img src="docs/screenshots/deployer-handy.png" alt="Recipe deployer mobile" width="260"> |  |
+| <img src="docs/screenshots/setup-handy.png" alt="Server setup mobile" width="260"> | <img src="docs/screenshots/deployer-handy.png" alt="Recipe deployer mobile" width="260"> | <img src="docs/screenshots/live-handy.png" alt="CloudCore Live mobile" width="260"> |
 
 ### Features
 
@@ -268,6 +269,7 @@ das Panel genauso weiter.
   and archive (max. 14 days) – everything previous remains, German, mobile, panel color.
 - **Tidy allowlist:** requests and approvals as German cards, search, pagination, approve/deny and add/remove approvals — all existing functions, mobile-friendly, follows the panel color.
 - **Tidy recipe deployer:** steps 1 to 4 remain (review recipe, input parameters, run recipe, configure server.cfg) — selection, database options, custom variables, progress/log and cancel as before, just native instead of the legacy iframe, German, mobile-friendly, follows the panel color. If no deployer is running, the page shows the current state with data folder and CFG without changing config or directory.
+- **CloudCore Live (`/live`, realtime every 3 seconds):** team roster/shift plan with in-game online status (ID/name match), server health score 0–100 from real values (server, RAM, CPU load, disk, log errors, transparent deductions), control in-game weather & time (14 weathers, clock, freeze time, applied every 2 seconds, confirmation with player count) – German, mobile, panel color, no fake values.
 - **Tidy server setup:** first-time setup as a native page instead of the legacy iframe — 5 steps (server name, setup type, template/path, data location/CFG, finish) as German cards with a progress bar, all existing options (popular templates, existing server data, template via URL, custom template), mobile-friendly, follows the panel color. If the server is already set up, the page shows the current state.
 - **German ban templates:** 8 default templates (RDM, VDM, fail RP, insults,
   bug abuse, cheating, advertising, combat logging) with durations – only applied

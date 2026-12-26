@@ -46,9 +46,9 @@
 | :---: | :---: | :---: |
 | <img src="docs/screenshots/cfg-editor-handy.png" alt="CFG-Editor Handy" width="260"> | <img src="docs/screenshots/server-log-handy.png" alt="Server-Protokoll Handy" width="260"> | <img src="docs/screenshots/ram-optimierung.png" alt="RAM Vergleich" width="320"> |
 
-| Verlauf (Admin-Aktionen) | Handy-Widgets |  |
+| Verlauf (Admin-Aktionen) | Handy-Widgets | Allowlist |
 | :---: | :---: | :---: |
-| <img src="docs/screenshots/verlauf-handy.png" alt="Verlauf Admin-Aktionen Handy" width="260"> | <img src="docs/screenshots/widgets-handy.png" alt="Handy-Widgets Startseite" width="260"> |  |
+| <img src="docs/screenshots/verlauf-handy.png" alt="Verlauf Admin-Aktionen Handy" width="260"> | <img src="docs/screenshots/widgets-handy.png" alt="Handy-Widgets Startseite" width="260"> | <img src="docs/screenshots/allowlist-handy.png" alt="Allowlist Handy" width="260"> |
 
 ### Features
 
@@ -92,6 +92,7 @@
   Typ-Filter (Beitritt, Chat, Tod, Menü, Explosionen, Befehle, System), Live mit
   Pause, Verlauf (älter/neuer), Ansicht leeren, Download der gefilterten Einträge
   und Archiv (max. 14 Tage) – alles Bisherige bleibt, Deutsch, Handy, Panel-Farbe.
+- **Allowlist sortiert:** Anfragen und Freigaben als Karten auf Deutsch, Suche, Seitenwechsel, Freigeben/Ablehnen und Freigabe hinzufügen/entfernen — alle bisherigen Funktionen, Handy-tauglich, folgt der Panel-Farbe.
 - **Ban-Vorlagen auf Deutsch:** 8 Standard-Vorlagen (RDM, VDM, Fail RP, Beleidigung,
   Bugusing, Cheating, Werbung, Combat Logging) mit Zeiten – greifen nur, wenn noch
   keine eigenen Vorlagen gespeichert sind; vorhandene werden nie überschrieben.
@@ -210,9 +211,9 @@ das Panel genauso weiter.
 | :---: | :---: | :---: |
 | <img src="docs/screenshots/einstellungen-handy.png" alt="Settings mobile" width="260"> | <img src="docs/screenshots/ban-vorlagen-handy.png" alt="Ban templates mobile" width="260"> | <img src="docs/screenshots/ingame-rahmen-blau.png" alt="In-game panel blue frame" width="260"> |
 
-| History (admin actions) | Mobile widgets |  |
+| History (admin actions) | Mobile widgets | Allowlist |
 | :---: | :---: | :---: |
-| <img src="docs/screenshots/verlauf-handy.png" alt="History admin actions mobile" width="260"> | <img src="docs/screenshots/widgets-handy.png" alt="Mobile widgets home" width="260"> |  |
+| <img src="docs/screenshots/verlauf-handy.png" alt="History admin actions mobile" width="260"> | <img src="docs/screenshots/widgets-handy.png" alt="Mobile widgets home" width="260"> | <img src="docs/screenshots/allowlist-handy.png" alt="Allowlist mobile" width="260"> |
 
 ### Features
 
@@ -255,6 +256,7 @@ das Panel genauso weiter.
   type filters (joins, chat, deaths, menu, explosions, commands, system), live
   with pause, history (older/newer), clear view, download of filtered entries
   and archive (max. 14 days) – everything previous remains, German, mobile, panel color.
+- **Tidy allowlist:** requests and approvals as German cards, search, pagination, approve/deny and add/remove approvals — all existing functions, mobile-friendly, follows the panel color.
 - **German ban templates:** 8 default templates (RDM, VDM, fail RP, insults,
   bug abuse, cheating, advertising, combat logging) with durations – only applied
   when no custom templates are saved yet; existing ones are never overwritten.

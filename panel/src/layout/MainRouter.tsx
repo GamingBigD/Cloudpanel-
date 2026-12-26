@@ -27,6 +27,7 @@ import ResourcesPage from "@/pages/ResourcesPage";
 import AdvancedPage from "@/pages/AdvancedPage";
 import CfgEditorPage from "@/pages/CfgEditorPage";
 import ServerLogPage from "@/pages/ServerLogPage";
+import AllowlistPage from "@/pages/AllowlistPage";
 
 
 type RouteType = {
@@ -56,7 +57,7 @@ const allRoutes: RouteType[] = [
     {
         path: '/allowlist',
         title: 'Allowlist',
-        Page: <Iframe legacyUrl="allowlist" />
+        Page: <AllowlistPage />
     },
     {
         path: '/admins',

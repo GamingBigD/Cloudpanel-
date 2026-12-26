@@ -76,5 +76,5 @@ export {
     post as dev_post,
 } from './devDebug.js';
 
-export { cloudcore_status, cloudcore_branding, cloudcore_logs, cloudcore_archive, cloudcore_settings, cloudcore_admins, cloudcore_resources, cloudcore_discord, cloudcore_discord_test, cloudcore_server_log, cloudcore_server_log_archive, cloudcore_server_log_archive_get, cloudcore_history, cloudcore_widgets } from './cloudcore';
+export { cloudcore_status, cloudcore_branding, cloudcore_logs, cloudcore_archive, cloudcore_settings, cloudcore_admins, cloudcore_resources, cloudcore_discord, cloudcore_discord_test, cloudcore_server_log, cloudcore_server_log_archive, cloudcore_server_log_archive_get, cloudcore_history, cloudcore_widgets, cloudcore_allowlist } from './cloudcore';
 export { cloudcore_cfg_list, cloudcore_cfg_get, cloudcore_cfg_save } from './cloudcore-cfg';

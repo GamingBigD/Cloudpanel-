@@ -555,3 +555,11 @@ export async function cloudcore_widgets(ctx: AuthedCtx) {
         uptimePanelH: Math.round(process.uptime() / 360) / 10,
     });
 }
+
+// Allowlist-Seite: nur Modus/Recht fuer die sortierte Oberflaeche (Funktionen bleiben die bisherigen).
+export async function cloudcore_allowlist(ctx: AuthedCtx) {
+    ctx.send({
+        mode: txConfig.whitelist.mode,
+        hasWhitelistPermission: ctx.admin.hasPermission('players.whitelist'),
+    });
+}

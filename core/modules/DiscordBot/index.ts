@@ -185,9 +185,66 @@ export default class DiscordBot {
 
             const embed = new EmbedBuilder({ title, description }).setColor(embedColors[content.type]);
             await this.announceChannel.send({ embeds: [embed] });
+            return true;
         } catch (error) {
             console.error(`Error sending Discord announcement: ${(error as Error).message}`);
+            return false;
         }
+    }
+
+    /**
+     * CloudCore Panel: Bot-Status, Kanäle und Rollen für die Discord-Einstellungen.
+     * Keine Secrets (Token wird nie zurückgegeben).
+     */
+    getPanelInfo() {
+        const ready = this.isClientReady;
+        const channels = (ready && this.guild)
+            ? this.guild.channels.cache
+                .filter((c) => c.type === ChannelType.GuildText || c.type === ChannelType.GuildAnnouncement)
+                .map((c) => ({ id: c.id, name: c.name }))
+                .sort((a, b) => a.name.localeCompare(b.name))
+                .slice(0, 200)
+            : [];
+        const roles = (ready && this.guild)
+            ? this.guild.roles.cache
+                .filter((r) => r.name !== '@everyone' && !r.managed)
+                .map((r) => ({ id: r.id, name: r.name, color: r.hexColor, position: r.position }))
+                .sort((a, b) => b.position - a.position)
+                .slice(0, 100)
+            : [];
+        return {
+            enabled: !!txConfig.discordBot.enabled,
+            status: this.status, // 0=Disabled 1=Starting 2=Ready 3=Error
+            ready,
+            botTag: ready ? (this.#client?.user?.tag ?? null) : null,
+            guildName: this.guildName ?? null,
+            guildId: txConfig.discordBot.guild ?? null,
+            memberCount: this.guild?.memberCount ?? null,
+            tokenSet: typeof txConfig.discordBot.token === 'string' && txConfig.discordBot.token.length > 0,
+            warningsChannelId: txConfig.discordBot.warningsChannel ?? null,
+            announceChannelName: (this.announceChannel as any)?.name ?? null,
+            channels,
+            roles,
+        };
+    }
+
+    /**
+     * CloudCore Panel: Testnachricht in den Ankündigungs-Kanal senden.
+     */
+    async sendTestAnnouncement(serverName: string) {
+        if (!txConfig.discordBot.enabled) return { ok: false, error: 'Discord Bot ist deaktiviert.' };
+        if (!this.isClientReady) return { ok: false, error: 'Discord Bot ist noch nicht bereit (offline oder Fehler).' };
+        if (!txConfig.discordBot.warningsChannel || !this.announceChannel) {
+            return { ok: false, error: 'Kein Ankündigungs-Kanal gesetzt oder Kanal nicht gefunden. Erst Kanal wählen und speichern.' };
+        }
+        const sent = await this.sendAnnouncement({
+            title: '✅ CloudCore Panel Test',
+            description: `Testnachricht von **${serverName}** – Discord Bot und Kanal funktionieren.`,
+            type: 'success',
+        });
+        return sent
+            ? { ok: true, channel: (this.announceChannel as any)?.name ?? null }
+            : { ok: false, error: 'Testnachricht konnte nicht gesendet werden. Hat der Bot Schreibrechte im Kanal?' };
     }
 
 

@@ -122,6 +122,9 @@ export default () => {
     router.post('/cloudcore/settings', apiAuthMw, routes.cloudcore_settings);
     router.get('/cloudcore/admins', apiAuthMw, routes.cloudcore_admins);
     router.get('/cloudcore/resources', apiAuthMw, routes.cloudcore_resources);
+    router.get('/cloudcore/discord', apiAuthMw, routes.cloudcore_discord);
+    router.post('/cloudcore/discord/webhook', apiAuthMw, routes.cloudcore_discord_webhook);
+    router.post('/cloudcore/discord/test', apiAuthMw, routes.cloudcore_discord_test);
 
     //Host routes
     router.get('/host/status', hostAuthMw, routes.host_status);

@@ -335,13 +335,7 @@ export async function cloudcore_resources(ctx: AuthedCtx) {
 }
 
 // ---- CloudCore Discord-Einstellungen ----
-// Webhook-URL ist ein Secret: wird nur maskiert (gesetzt ja/nein) zurückgegeben,
-// gespeichert in cloudcore.json (600), nie im Klartext ans Panel.
-const WEBHOOK_RE = /^https:\/\/(discord\.com|discordapp\.com)\/api\/webhooks\/\d{17,20}\/[\w-]{20,}$/;
-function discordWebhookOf(cloud: any): string {
-    return typeof cloud.discordWebhook === 'string' && WEBHOOK_RE.test(cloud.discordWebhook)
-        ? cloud.discordWebhook : '';
-}
+// Kein Webhook: nur Bot Token, Server-ID und Kanal.
 export async function cloudcore_discord(ctx: AuthedCtx) {
     if (!ctx.admin.testPermission('settings.view', 'CloudCoreDiscord')) {
         return ctx.send({ error: 'Du hast keine Berechtigung für die Discord-Einstellungen.' });
@@ -349,25 +343,8 @@ export async function cloudcore_discord(ctx: AuthedCtx) {
     const cloud = loadCloud();
     ctx.send({
         ...txCore.discordBot.getPanelInfo(),
-        webhookSet: !!discordWebhookOf(cloud),
         serverName: txConfig.general.serverName || cloud.serverName || 'Server',
     });
-}
-export async function cloudcore_discord_webhook(ctx: AuthedCtx) {
-    if (!ctx.admin.isMaster && !ctx.admin.testPermission('settings.write', 'CloudCoreDiscordWebhook')) {
-        return ctx.send({ error: 'Nur Master/Settings-Write darf den Discord-Webhook ändern.' });
-    }
-    const body: any = ctx.request.body || {};
-    const cloud = loadCloud();
-    const url = typeof body.webhookUrl === 'string' ? body.webhookUrl.trim() : '';
-    if (url && !WEBHOOK_RE.test(url)) {
-        return ctx.send({ error: 'Das ist keine gültige Discord-Webhook-URL (https://discord.com/api/webhooks/…).' });
-    }
-    if (url) cloud.discordWebhook = url; else delete cloud.discordWebhook;
-    const { licenseKey, licenseCache, instanceId, legacyCache, ...stored } = cloud;
-    writeJson(cloudFile(), stored);
-    ctx.admin.logAction(url ? 'Discord-Webhook gespeichert' : 'Discord-Webhook entfernt');
-    ctx.send({ ok: true, webhookSet: !!url });
 }
 export async function cloudcore_discord_test(ctx: AuthedCtx) {
     if (!ctx.admin.isMaster && !ctx.admin.testPermission('settings.write', 'CloudCoreDiscordTest')) {
@@ -376,29 +353,6 @@ export async function cloudcore_discord_test(ctx: AuthedCtx) {
     const body: any = ctx.request.body || {};
     const cloud = loadCloud();
     const serverName = txConfig.general.serverName || cloud.serverName || 'Server';
-    if (body.kind === 'webhook') {
-        const url = discordWebhookOf(cloud);
-        if (!url) return ctx.send({ error: 'Kein Webhook gespeichert. Erst Webhook-URL eintragen und speichern.' });
-        try {
-            const res = await fetch(url, {
-                method: 'POST',
-                headers: { 'content-type': 'application/json' },
-                body: JSON.stringify({
-                    username: 'CloudCore Panel',
-                    embeds: [{
-                        title: '✅ CloudCore Panel Webhook-Test',
-                        description: `Testnachricht von **${serverName}** – Webhook funktioniert.`,
-                        color: 0x2563eb,
-                    }],
-                }),
-            });
-            if (!res.ok) return ctx.send({ error: `Discord hat den Webhook-Test abgelehnt (HTTP ${res.status}). URL prüfen.` });
-            ctx.admin.logAction('Discord-Webhook-Test gesendet');
-            return ctx.send({ ok: true, kind: 'webhook' });
-        } catch {
-            return ctx.send({ error: 'Webhook-Test fehlgeschlagen (Netzwerk). URL prüfen.' });
-        }
-    }
     const result = await txCore.discordBot.sendTestAnnouncement(serverName);
     if (result.ok) ctx.admin.logAction('Discord-Bot-Testnachricht gesendet');
     ctx.send({ ...result, kind: 'bot' });

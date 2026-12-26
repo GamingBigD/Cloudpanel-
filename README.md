@@ -72,8 +72,8 @@
   alle bisherigen Diagnose-Abschnitte bleiben darunter vorhanden.
 - **Discord-Einstellungen verbessert:** Bot-Status-Karte, nummerierte Gruppen
   (Bot-Zugang, Kanal & Test, Status-Nachricht, Rollen & Whitelist),
-  Webhook-Test und Testnachricht, Kanal-Dropdown, deutsche Nachrichten-Vorschau,
-  Rollen-Chips zum Kopieren der Rollen-ID. Token/Webhook werden nie im Klartext gezeigt.
+  Testnachricht über den Bot (kein Webhook nötig), Kanal-Dropdown, deutsche Nachrichten-Vorschau,
+  Rollen-Chips zum Kopieren der Rollen-ID. Token wird nie im Klartext gezeigt.
 - **Ban-Vorlagen auf Deutsch:** 8 Standard-Vorlagen (RDM, VDM, Fail RP, Beleidigung,
   Bugusing, Cheating, Werbung, Combat Logging) mit Zeiten – greifen nur, wenn noch
   keine eigenen Vorlagen gespeichert sind; vorhandene werden nie überschrieben.
@@ -217,8 +217,8 @@ das Panel genauso weiter.
   all previous diagnostics sections remain below.
 - **Improved Discord settings:** bot status card, numbered groups
   (bot access, channel & test, status message, roles & whitelist),
-  webhook test and test message, channel dropdown, German message preview,
-  role chips to copy role IDs. Token/webhook are never shown in plain text.
+  bot test message (no webhook needed), channel dropdown, German message preview,
+  role chips to copy role IDs. Token is never shown in plain text.
 - **German ban templates:** 8 default templates (RDM, VDM, fail RP, insults,
   bug abuse, cheating, advertising, combat logging) with durations – only applied
   when no custom templates are saved yet; existing ones are never overwritten.

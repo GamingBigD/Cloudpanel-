@@ -40,7 +40,7 @@ type DiscordInfo = {
     warningsChannelId: string | null; announceChannelName: string | null;
     channels: { id: string; name: string }[];
     roles: { id: string; name: string; color: string }[];
-    webhookSet: boolean; serverName: string;
+    serverName: string;
 };
 
 const BOT_STATUS = [
@@ -66,7 +66,6 @@ export default function ConfigCardDiscord({ cardCtx, pageCtx }: SettingsCardProp
     const [infoError, setInfoError] = useState('');
     const [showToken, setShowToken] = useState(false);
     const [channelId, setChannelId] = useState('');
-    const [webhookUrl, setWebhookUrl] = useState('');
     const [busy, setBusy] = useState('');
     const [copiedRole, setCopiedRole] = useState('');
     const [showEmbedJson, setShowEmbedJson] = useState(false);
@@ -139,29 +138,13 @@ export default function ConfigCardDiscord({ cardCtx, pageCtx }: SettingsCardProp
         updatePageState();
     };
 
-    const sendTest = async (kind: 'bot' | 'webhook') => {
-        setBusy(kind);
+    const sendTest = async () => {
+        setBusy('bot');
         try {
-            const d = await fetcher('/cloudcore/discord/test', { method: 'POST', body: { kind } });
+            const d = await fetcher('/cloudcore/discord/test', { method: 'POST', body: { kind: 'bot' } });
             if (d?.error) txToast.error(d.error);
-            else txToast.success(kind === 'webhook'
-                ? 'Webhook-Test gesendet. Schau in deinen Discord-Kanal.'
-                : `Testnachricht gesendet${d.channel ? ` in #${d.channel}` : ''}.`);
+            else txToast.success(`Testnachricht gesendet${d.channel ? ` in #${d.channel}` : ''}.`);
         } catch { txToast.error('Test fehlgeschlagen.'); }
-        setBusy('');
-    };
-
-    const saveWebhook = async () => {
-        setBusy('webhookSave');
-        try {
-            const d = await fetcher('/cloudcore/discord/webhook', { method: 'POST', body: { webhookUrl: webhookUrl.trim() } });
-            if (d?.error) txToast.error(d.error);
-            else {
-                txToast.success(webhookUrl.trim() ? 'Webhook gespeichert (maskiert).' : 'Webhook entfernt.');
-                setWebhookUrl('');
-                loadInfo();
-            }
-        } catch { txToast.error('Webhook konnte nicht gespeichert werden.'); }
         setBusy('');
     };
 
@@ -247,7 +230,7 @@ export default function ConfigCardDiscord({ cardCtx, pageCtx }: SettingsCardProp
                         <RefreshCwIcon className="mr-1.5 h-4 w-4" /> Aktualisieren
                     </Button>
                 </div>
-                <div className="mt-2 text-[11px] opacity-70">Token & Webhook werden nur maskiert gezeigt · © CloudCore Systems · basiert auf txAdmin (MIT)</div>
+                <div className="mt-2 text-[11px] opacity-70">Token wird nur maskiert gezeigt · Kein Webhook nötig · © CloudCore Systems · basiert auf txAdmin (MIT)</div>
             </div>
 
             {sectionHead('1', 'Bot-Zugang', 'Bot an/aus, Token und Discord-Server')}
@@ -341,40 +324,12 @@ export default function ConfigCardDiscord({ cardCtx, pageCtx }: SettingsCardProp
                     </SettingItemDesc>
                     <div className="mt-2">
                         <Button type="button" size="sm" disabled={pageCtx.isReadOnly || busy === 'bot'}
-                            onClick={() => sendTest('bot')} style={{ background: accentColor }}>
+                            onClick={sendTest} style={{ background: accentColor }}>
                             <SendIcon className="mr-1.5 h-4 w-4" />
                             {busy === 'bot' ? 'Sende …' : 'Testnachricht senden'}
                         </Button>
                         <span className="ml-2 text-xs text-muted-foreground">Sendet sofort eine Testnachricht in den gespeicherten Kanal.</span>
                     </div>
-                </SettingItem>
-                <SettingItem label="Webhook (optional)" showOptional>
-                    <div className="flex flex-col gap-2 sm:flex-row">
-                        <Input
-                            type="password"
-                            value={webhookUrl}
-                            onChange={(e) => setWebhookUrl(e.target.value)}
-                            disabled={pageCtx.isReadOnly}
-                            placeholder={info?.webhookSet ? '•••••••• Webhook ist gesetzt – neue URL zum Ändern' : 'https://discord.com/api/webhooks/…'}
-                            autoComplete="off"
-                        />
-                        <div className="flex shrink-0 gap-2">
-                            <Button type="button" size="sm" variant="outline"
-                                disabled={pageCtx.isReadOnly || busy === 'webhookSave'} onClick={saveWebhook}>
-                                {webhookUrl.trim() ? 'Webhook speichern' : 'Webhook entfernen'}
-                            </Button>
-                            <Button type="button" size="sm"
-                                disabled={pageCtx.isReadOnly || busy === 'webhook' || !info?.webhookSet}
-                                onClick={() => sendTest('webhook')} style={{ background: accentColor }}>
-                                <SendIcon className="mr-1.5 h-4 w-4" />
-                                {busy === 'webhook' ? 'Sende …' : 'Webhook-Test'}
-                            </Button>
-                        </div>
-                    </div>
-                    <SettingItemDesc>
-                        Optionaler Discord-Webhook für Test-/Zusatz-Nachrichten. Die URL ist geheim, wird nur maskiert gezeigt und nie im Klartext angezeigt.
-                        Erstellen: Discord-Servereinstellungen → Integrationen → Webhooks.
-                    </SettingItemDesc>
                 </SettingItem>
             </div>
 

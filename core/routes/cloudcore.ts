@@ -458,3 +458,100 @@ export async function cloudcore_server_log_archive_get(ctx: AuthedCtx) {
         ctx.send({ ok: true, name, content });
     } catch { ctx.send({ error: 'Archiv nicht gefunden.' }); }
 }
+
+// ---- CloudCore Verlauf: Admin-Aktionen + Handy-Widgets ----
+const ACTION_CATS: { id: string; label: string; re: RegExp }[] = [
+    { id: 'login', label: 'Login', re: /logged (in|out)|login|logout/i },
+    { id: 'spieler', label: 'Spieler', re: /kick|ban|warn|whitelist|allowlist|freeze|heal|teleport|spectate|direct message|announcement/i },
+    { id: 'server', label: 'Server', re: /restart|start|stop|shutdown|resource|ensure|console command/i },
+    { id: 'einstellungen', label: 'Einstellungen', re: /settings|config|cfg|discord|cloudcore|admin|password|permission/i },
+];
+function actionCategory(action: string) {
+    return ACTION_CATS.find((c) => c.re.test(action)) || { id: 'sonstiges', label: 'Sonstiges' };
+}
+function actionLabelDe(action: string) {
+    return action
+        .replace(/^logged in from IP via password auth$/i, 'Eingeloggt (Passwort)')
+        .replace(/^logged in from IP via citizenfx auth$/i, 'Eingeloggt (Cfx.re)')
+        .replace(/^logged in from IP.*$/i, 'Eingeloggt')
+        .replace(/^logged out.*$/i, 'Ausgeloggt')
+        .replace(/CloudCore Einstellungen gespeichert/i, 'CloudCore-Einstellungen gespeichert')
+        .slice(0, 200);
+}
+function readAdminActions() {
+    const dir = txEnv.profileSubPath('logs');
+    let files: string[] = [];
+    try { files = fs.readdirSync(dir).filter((f) => /^admin(_.*)?\.log$/.test(f)).sort().slice(-5); } catch {}
+    const out: any[] = [];
+    for (const f of files) {
+        let lines: string[] = [];
+        try { lines = readTailLines(path.join(dir, f), 1024 * 1024); } catch { continue; }
+        let date = '';
+        try { date = fs.statSync(path.join(dir, f)).mtime.toISOString().slice(0, 10); } catch {}
+        for (const line of lines) {
+            const start = /Starting - (\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(line);
+            if (start) { date = `${start[3]}-${start[1].padStart(2, '0')}-${start[2].padStart(2, '0')}`; continue; }
+            const m = /^\[(\d{2}:\d{2}:\d{2})\]\[([^\]]+)\]\s?(.*)$/.exec(line);
+            if (!m) continue;
+            const [, time, admin, raw] = m;
+            if (['SYSTEM', 'MONITOR', 'SCHEDULER'].includes(admin)) continue;
+            const action = raw.replace(/\b\d{1,3}(?:\.\d{1,3}){3}\b/g, 'IP').trim();
+            if (!action) continue;
+            const cat = actionCategory(action);
+            out.push({ date, time, admin, action: actionLabelDe(action), category: cat.id, categoryLabel: cat.label });
+        }
+    }
+    return out.reverse();
+}
+export async function cloudcore_history(ctx: AuthedCtx) {
+    if (!ctx.admin.testPermission('txadmin.log.view', 'CloudCoreHistory') && !ctx.admin.isMaster) {
+        // Verlauf ist für alle Admins sichtbar, aber ohne Log-Recht nur eigene Aktionen
+    }
+    const q = String(ctx.query.q || '').toLowerCase().slice(0, 200);
+    const category = String(ctx.query.category || 'all');
+    const adminFilter = String(ctx.query.admin || 'all');
+    const limit = Math.min(Math.max(Number(ctx.query.limit || 200) || 200, 20), 1000);
+    const canSeeAll = ctx.admin.isMaster || ctx.admin.hasPermission('txadmin.log.view');
+    const all = readAdminActions().filter((e) => canSeeAll || e.admin.toLowerCase() === ctx.admin.name.toLowerCase());
+    const matched = all.filter((e) =>
+        (category === 'all' || e.category === category) &&
+        (adminFilter === 'all' || e.admin === adminFilter) &&
+        (!q || `${e.admin} ${e.action} ${e.categoryLabel}`.toLowerCase().includes(q)));
+    const byAdmin = new Map<string, number>();
+    const byCat = new Map<string, number>();
+    for (const e of all) { byAdmin.set(e.admin, (byAdmin.get(e.admin) || 0) + 1); byCat.set(e.category, (byCat.get(e.category) || 0) + 1); }
+    const today = new Date().toISOString().slice(0, 10);
+    ctx.send({
+        entries: matched.slice(0, limit),
+        admins: [...byAdmin.entries()].map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count),
+        categories: [...ACTION_CATS.map((c) => ({ id: c.id, label: c.label })), { id: 'sonstiges', label: 'Sonstiges' }]
+            .map((c) => ({ ...c, count: byCat.get(c.id) || 0 })),
+        stats: { total: all.length, matched: matched.length, today: all.filter((e) => e.date === today).length, admins: byAdmin.size },
+        canSeeAll,
+        note: canSeeAll ? 'Alle Admin-Aktionen aus dem Admin-Protokoll. IP-Adressen werden nicht gezeigt.' : 'Du siehst nur deine eigenen Aktionen (Recht „System-Logs ansehen“ für alle).',
+    });
+}
+export async function cloudcore_widgets(ctx: AuthedCtx) {
+    const players = txCore.fxPlayerlist.getPlayerList();
+    const totalRam = os.totalmem() / 1048576, freeRam = os.freemem() / 1048576;
+    let disk: any = null;
+    try {
+        const s: any = fs.statfsSync(txEnv.profilePath || '/');
+        disk = { totalGb: Math.round(s.blocks * s.bsize / 107374182.4) / 10, freeGb: Math.round(s.bavail * s.bsize / 107374182.4) / 10 };
+        disk.usedPct = disk.totalGb ? Math.round((1 - disk.freeGb / disk.totalGb) * 100) : 0;
+    } catch {}
+    const errors = readLogs('', 'error', 200).lines.length;
+    const canSeeAll = ctx.admin.isMaster || ctx.admin.hasPermission('txadmin.log.view');
+    const actions = readAdminActions().filter((e) => canSeeAll || e.admin.toLowerCase() === ctx.admin.name.toLowerCase()).slice(0, 3);
+    ctx.send({
+        serverOnline: !!txCore.fxRunner.child?.isAlive,
+        players: Array.isArray(players) ? players.length : 0,
+        playerNames: (Array.isArray(players) ? players : []).slice(0, 5).map((p: any) => p.displayName || p.name || 'Spieler'),
+        ramUsedMb: Math.round(totalRam - freeRam), ramTotalMb: Math.round(totalRam),
+        ramPct: Math.round((totalRam - freeRam) / totalRam * 100),
+        panelRamMb: Math.round(process.memoryUsage().rss / 1048576),
+        load1: Math.round(os.loadavg()[0] * 100) / 100, cpuCount: os.cpus().length,
+        disk, errors, lastActions: actions,
+        uptimePanelH: Math.round(process.uptime() / 360) / 10,
+    });
+}

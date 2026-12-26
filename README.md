@@ -46,6 +46,10 @@
 | :---: | :---: | :---: |
 | <img src="docs/screenshots/cfg-editor-handy.png" alt="CFG-Editor Handy" width="260"> | <img src="docs/screenshots/server-log-handy.png" alt="Server-Protokoll Handy" width="260"> | <img src="docs/screenshots/ram-optimierung.png" alt="RAM Vergleich" width="320"> |
 
+| Verlauf (Admin-Aktionen) | Handy-Widgets |  |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/verlauf-handy.png" alt="Verlauf Admin-Aktionen Handy" width="260"> | <img src="docs/screenshots/widgets-handy.png" alt="Handy-Widgets Startseite" width="260"> |  |
+
 ### Features
 
 #### CloudCore-Erweiterungen
@@ -54,6 +58,11 @@
 - **Komplett Deutsch:** Über 900 übersetzte Texte – Login, Übersicht, Spieler, Konsole,
   Einstellungen, Dialoge, Fehlermeldungen und Handy-Navigation. Deutsch ist Standard,
   die Sprache wird in **Einstellungen → Allgemein → Sprache** gewählt (keine Flaggen oben).
+- **Verlauf Admin-Aktionen:** Suche, Kategorie-Filter (Login / Spieler / Server /
+  Einstellungen), Admin-Filter, Download – IP-Adressen werden nicht gezeigt;
+  Spieler-Verlauf (Warnungen & Bans) bleibt darunter.
+- **Handy-Widgets:** Spieler online, Server-Status, RAM, CPU-Last, Festplatte,
+  Fehler im Log und letzte Admin-Aktionen auf der Startseite – ein-/ausblendbar.
 - **Handy wie eine App:** Bottom-Navigation, ohne Zoomen lesbar, PC-Ansicht bleibt erhalten.
 - **Branding in Einstellungen → Allgemein:** Servername, Logo-Upload und Panel-Farbe
   (8 Farbkreise + eigener Farbpicker, Live-Vorschau). Wirkt auf Login, Dashboard und
@@ -201,6 +210,10 @@ das Panel genauso weiter.
 | :---: | :---: | :---: |
 | <img src="docs/screenshots/einstellungen-handy.png" alt="Settings mobile" width="260"> | <img src="docs/screenshots/ban-vorlagen-handy.png" alt="Ban templates mobile" width="260"> | <img src="docs/screenshots/ingame-rahmen-blau.png" alt="In-game panel blue frame" width="260"> |
 
+| History (admin actions) | Mobile widgets |  |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/verlauf-handy.png" alt="History admin actions mobile" width="260"> | <img src="docs/screenshots/widgets-handy.png" alt="Mobile widgets home" width="260"> |  |
+
 ### Features
 
 #### CloudCore additions
@@ -209,6 +222,11 @@ das Panel genauso weiter.
 - **Fully German UI:** 900+ translated strings – login, dashboard, players, console,
   settings, dialogs, error messages and mobile navigation. German is the default;
   the language is chosen in **Settings → General → Language** (no flags on top).
+- **Admin action history:** search, category filters (login / players / server /
+  settings), admin filter, download – IP addresses are never shown; the player
+  history (warnings & bans) remains below.
+- **Mobile widgets:** players online, server status, RAM, CPU load, disk, log
+  errors and latest admin actions on the home page – toggleable.
 - **Mobile like an app:** bottom navigation, readable without zooming, desktop view kept.
 - **Branding in Settings → General:** server name, logo upload and panel color
   (8 color circles + custom color picker, live preview). Applies to login, dashboard and

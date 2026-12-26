@@ -14,6 +14,7 @@ import GenericSpinner from '@/components/GenericSpinner';
 import { Link } from 'wouter';
 import { TerminalSquare, Users, Settings, History, Gauge, Cloud } from 'lucide-react';
 import { useBranding } from '@/lib/cloudcoreBranding';
+import MobileWidgets from './MobileWidgets';
 
 
 function DashboardPageInner() {
@@ -69,6 +70,7 @@ function DashboardPageInner() {
                 ))}
             </div>
 
+            <MobileWidgets />
             <div className="w-full grid grid-cols-1 sm:grid-cols-3 3xl:grid-cols-8 gap-4">
                 <PlayerDropCard />
                 <ServerStatsCard />

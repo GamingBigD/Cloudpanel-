@@ -127,6 +127,8 @@ export default () => {
     router.get('/cloudcore/server-log', apiAuthMw, routes.cloudcore_server_log);
     router.post('/cloudcore/server-log/archive', apiAuthMw, routes.cloudcore_server_log_archive);
     router.get('/cloudcore/server-log/archive', apiAuthMw, routes.cloudcore_server_log_archive_get);
+    router.get('/cloudcore/history', apiAuthMw, routes.cloudcore_history);
+    router.get('/cloudcore/widgets', apiAuthMw, routes.cloudcore_widgets);
     router.get('/cloudcore/cfg/list', apiAuthMw, routes.cloudcore_cfg_list);
     router.get('/cloudcore/cfg/get', apiAuthMw, routes.cloudcore_cfg_get);
     router.post('/cloudcore/cfg/save', apiAuthMw, routes.cloudcore_cfg_save);

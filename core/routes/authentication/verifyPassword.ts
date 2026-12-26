@@ -3,6 +3,7 @@ import { AuthedAdmin, PassSessAuthType } from '@modules/WebServer/authLogic';
 import { InitializedCtx } from '@modules/WebServer/ctxTypes';
 import { txEnv } from '@core/globalData';
 import consoleFactory from '@lib/console';
+import verifyAdminPassword from '@lib/passwordVerify';
 import { ApiVerifyPasswordResp, ReactAuthDataType } from '@shared/authApiTypes';
 import { z } from 'zod';
 const console = consoleFactory(modulename);
@@ -51,7 +52,7 @@ export default async function AuthVerifyPassword(ctx: InitializedCtx) {
                 error: 'Wrong username or password!',
             });
         }
-        if (!VerifyPasswordHash(postBody.password, vaultAdmin.password_hash)) {
+        if (!(await verifyAdminPassword(postBody.password, vaultAdmin.password_hash))) {
             console.warn(`Wrong password from: ${ctx.ip}`);
             return ctx.send<ApiVerifyPasswordResp>({
                 error: 'Wrong username or password!',

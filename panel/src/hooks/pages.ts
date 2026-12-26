@@ -7,6 +7,7 @@ import faviconOffline from '/favicon_offline.svg?url';
 import { globalStatusAtom } from './status';
 import { playerCountAtom } from './playerlist';
 import { FxMonitorHealth } from '@shared/enums';
+import { translateCloudString } from '@/lib/cloudcoreI18n';
 
 
 /**
@@ -34,7 +35,7 @@ export const pageErrorStatusAtom = atom(false);
 /**
  * Page title management
  */
-const DEFAULT_TITLE = 'txAdmin';
+const DEFAULT_TITLE = 'CloudCore Panel';
 const faviconEl = document.getElementById('favicon') as HTMLLinkElement;
 const pageTitleAtom = atom(DEFAULT_TITLE);
 
@@ -69,6 +70,6 @@ export const pageTitleWatcher: ReturnType<typeof atomEffect> = atomEffect((get, 
         } else {
             faviconEl.href = faviconOffline;
         }
-        document.title = `(${playerCount}) ${globalStatus.server.name} · ${pageTitle}`;
+        document.title = `(${playerCount}) ${globalStatus.server.name} · ${translateCloudString(pageTitle)}`;
     }
 });

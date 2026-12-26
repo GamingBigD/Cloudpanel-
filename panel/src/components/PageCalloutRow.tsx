@@ -26,7 +26,7 @@ const CountUpAnimation = ({ countTo, duration = 1250 }: CountUpAnimationProps) =
         }, frameDuration);
     }, []);
 
-    return Math.floor(count).toLocaleString("en-US");
+    return Math.floor(count).toLocaleString(window.txBrowserLocale || "de-DE");
 };
 
 function NumberLoading() {

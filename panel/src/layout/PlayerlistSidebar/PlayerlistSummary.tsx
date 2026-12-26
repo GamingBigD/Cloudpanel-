@@ -5,7 +5,7 @@ import { UsersIcon } from "lucide-react";
 
 export default function PlayerlistSummary() {
     const playerCount = useAtomValue(playerCountAtom);
-    const playerCountFormatted = playerCount.toLocaleString("en-US");
+    const playerCountFormatted = playerCount.toLocaleString(window.txBrowserLocale || "de-DE");
 
     return (
         <div className="w-full flex justify-between items-center">

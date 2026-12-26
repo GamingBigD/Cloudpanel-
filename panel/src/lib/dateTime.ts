@@ -1,5 +1,6 @@
 import humanizeDuration from '@/lib/humanizeDuration';
 import type { HumanizerOptions } from "humanize-duration";
+import { getCloudLanguage } from './cloudcoreI18n';
 
 //Statically caching the current year
 const currentYear = new Date().getFullYear();
@@ -9,10 +10,9 @@ const currentYear = new Date().getFullYear();
  * Accepts a humanizeDuration config object
  * eg: msToDuration(ms, { units: ['h', 'm'] });
  */
-export const msToDuration = humanizeDuration.humanizer({
-    round: true,
-    fallbacks: ['en'],
-} satisfies HumanizerOptions);
+const durationHumanizer = humanizeDuration.humanizer({ round: true, fallbacks: ['en'] } satisfies HumanizerOptions);
+export const msToDuration = (ms: number, options?: HumanizerOptions) =>
+    durationHumanizer(ms, { language: getCloudLanguage(), ...options } as HumanizerOptions);
 
 
 /**
@@ -20,12 +20,12 @@ export const msToDuration = humanizeDuration.humanizer({
  * Accepts a humanizeDuration config object
  * eg: msToDuration(ms, { units: ['h', 'm'] });
  */
-export const msToShortDuration = humanizeDuration.humanizer({
-    round: true,
-    spacer: '',
-    language: 'shortEn',
-    fallbacks: ['en'],
-} satisfies HumanizerOptions);
+const shortDurationHumanizer = humanizeDuration.humanizer({ round: true, spacer: ' ', fallbacks: ['en'] } satisfies HumanizerOptions);
+export const msToShortDuration = (ms: number, options?: HumanizerOptions) => {
+    const lang = getCloudLanguage();
+    const short = lang === 'en' ? 'shortEn' : `short${lang[0].toUpperCase()}${lang.slice(1)}`;
+    return shortDurationHumanizer(ms, { language: short, ...options } as HumanizerOptions);
+};
 
 
 /**

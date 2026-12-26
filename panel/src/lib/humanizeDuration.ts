@@ -2,7 +2,7 @@
 //@ts-nocheck
 // HumanizeDuration.js - https://git.io/j0HgmQ
 // NOTE: Changes:
-// - removed all locales except en
+// - locales: en/de/fr/es/nl/pl/tr + short variants (CloudCore)
 // - added shortEn/shortishEn
 // - added "as Humanizer" to the default export
 import type { Humanizer } from "humanize-duration";
@@ -36,6 +36,78 @@ var LANGUAGES = {
     },
     decimal: "."
   },
+  de: {
+    y: function (c) { return c === 1 ? "Jahr" : "Jahre"; },
+    mo: function (c) { return c === 1 ? "Monat" : "Monate"; },
+    w: function (c) { return c === 1 ? "Woche" : "Wochen"; },
+    d: function (c) { return c === 1 ? "Tag" : "Tage"; },
+    h: function (c) { return c === 1 ? "Stunde" : "Stunden"; },
+    m: function (c) { return c === 1 ? "Minute" : "Minuten"; },
+    s: function (c) { return c === 1 ? "Sekunde" : "Sekunden"; },
+    ms: function (c) { return c === 1 ? "Millisekunde" : "Millisekunden"; },
+    decimal: ","
+  },
+  fr: {
+    y: function (c) { return c === 1 ? "an" : "ans"; },
+    mo: function (c) { return c === 1 ? "mois" : "mois"; },
+    w: function (c) { return c === 1 ? "semaine" : "semaines"; },
+    d: function (c) { return c === 1 ? "jour" : "jours"; },
+    h: function (c) { return c === 1 ? "heure" : "heures"; },
+    m: function (c) { return c === 1 ? "minute" : "minutes"; },
+    s: function (c) { return c === 1 ? "seconde" : "secondes"; },
+    ms: function (c) { return c === 1 ? "milliseconde" : "millisecondes"; },
+    decimal: ","
+  },
+  es: {
+    y: function (c) { return c === 1 ? "año" : "años"; },
+    mo: function (c) { return c === 1 ? "mes" : "meses"; },
+    w: function (c) { return c === 1 ? "semana" : "semanas"; },
+    d: function (c) { return c === 1 ? "día" : "días"; },
+    h: function (c) { return c === 1 ? "hora" : "horas"; },
+    m: function (c) { return c === 1 ? "minuto" : "minutos"; },
+    s: function (c) { return c === 1 ? "segundo" : "segundos"; },
+    ms: function (c) { return c === 1 ? "milisegundo" : "milisegundos"; },
+    decimal: ","
+  },
+  nl: {
+    y: function (c) { return c === 1 ? "jaar" : "jaar"; },
+    mo: function (c) { return c === 1 ? "maand" : "maanden"; },
+    w: function (c) { return c === 1 ? "week" : "weken"; },
+    d: function (c) { return c === 1 ? "dag" : "dagen"; },
+    h: function (c) { return c === 1 ? "uur" : "uur"; },
+    m: function (c) { return c === 1 ? "minuut" : "minuten"; },
+    s: function (c) { return c === 1 ? "seconde" : "seconden"; },
+    ms: function (c) { return c === 1 ? "milliseconde" : "milliseconden"; },
+    decimal: ","
+  },
+  pl: {
+    y: function (c) { return c === 1 ? "rok" : "lata"; },
+    mo: function (c) { return c === 1 ? "miesiąc" : "miesiące"; },
+    w: function (c) { return c === 1 ? "tydzień" : "tygodnie"; },
+    d: function (c) { return c === 1 ? "dzień" : "dni"; },
+    h: function (c) { return c === 1 ? "godzina" : "godziny"; },
+    m: function (c) { return c === 1 ? "minuta" : "minuty"; },
+    s: function (c) { return c === 1 ? "sekunda" : "sekundy"; },
+    ms: function (c) { return c === 1 ? "milisekunda" : "milisekundy"; },
+    decimal: ","
+  },
+  tr: {
+    y: function (c) { return c === 1 ? "yıl" : "yıl"; },
+    mo: function (c) { return c === 1 ? "ay" : "ay"; },
+    w: function (c) { return c === 1 ? "hafta" : "hafta"; },
+    d: function (c) { return c === 1 ? "gün" : "gün"; },
+    h: function (c) { return c === 1 ? "saat" : "saat"; },
+    m: function (c) { return c === 1 ? "dakika" : "dakika"; },
+    s: function (c) { return c === 1 ? "saniye" : "saniye"; },
+    ms: function (c) { return c === 1 ? "milisaniye" : "milisaniye"; },
+    decimal: ","
+  },
+  shortDe: { y: () => 'J', mo: () => 'Mon', w: () => 'Wo', d: () => 'T', h: () => 'Std', m: () => 'Min', s: () => 'Sek', ms: () => 'ms' },
+  shortFr: { y: () => 'a', mo: () => 'mois', w: () => 'sem', d: () => 'j', h: () => 'h', m: () => 'min', s: () => 's', ms: () => 'ms' },
+  shortEs: { y: () => 'a', mo: () => 'mes', w: () => 'sem', d: () => 'd', h: () => 'h', m: () => 'min', s: () => 's', ms: () => 'ms' },
+  shortNl: { y: () => 'j', mo: () => 'mnd', w: () => 'wk', d: () => 'd', h: () => 'u', m: () => 'min', s: () => 's', ms: () => 'ms' },
+  shortPl: { y: () => 'r', mo: () => 'mies', w: () => 'tyg', d: () => 'd', h: () => 'godz', m: () => 'min', s: () => 's', ms: () => 'ms' },
+  shortTr: { y: () => 'y', mo: () => 'ay', w: () => 'hf', d: () => 'g', h: () => 'sa', m: () => 'dk', s: () => 'sn', ms: () => 'ms' },
   //TODO: rename to shortishEn and shortestEn
   shortEn: {
     y: () => 'y',

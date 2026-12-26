@@ -3,6 +3,7 @@
 // chat/Discord messages), so CloudCore translates the visible UI here.
 // Default language is German. The language is changed only in Settings
 // (General > Language); the choice persists in localStorage and on the server.
+import { germanUi } from './cloudcoreGerman';
 
 export const cloudLanguages = [
     ['de', 'Deutsch'],
@@ -237,21 +238,60 @@ const fragments: [string, string][] = [
     ['Invite some friends to join in!', 'Lade Freunde ein, mitzuspielen!'],
     ['Do not reuse the same token for another bot.', 'Verwende denselben Token nicht für einen anderen Bot.'],
     ['players connected', 'Spieler verbunden'],
+    ['No players online.', 'Keine Spieler online.'],
+    ['No players to show.', 'Keine Spieler anzuzeigen.'],
+    ['You have reached the end of the list.', 'Du hast das Ende der Liste erreicht.'],
+    ['No actions found.', 'Keine Aktionen gefunden.'],
+    ['ahead', 'vor'],
+    ['behind', 'hinter'],
 ];
 
 const originalText = new WeakMap<Text, string>();
 const originalAttr = new WeakMap<Element, Record<string, string>>();
 
+// Patterns for dynamic sentences, e.g. "Kick Max" or "Expires in 2 days.".
+const germanPatterns: [RegExp, string][] = Object.entries(germanUi)
+    .filter(([en]) => en.includes('{}'))
+    .map(([en, de]) => {
+        const rx = en.split('{}').map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('(.+?)');
+        return [new RegExp(`^${rx}$`), de] as [RegExp, string];
+    });
+
+const dynamicGerman: [RegExp, (...m: string[]) => string][] = [
+    [/^(\d+)\s+players?\s+connected$/, (n) => `${n} Spieler verbunden`],
+    [/^(\d+)\s+players?\s+online$/, (n) => `${n} Spieler online`],
+    [/^(\d+)\s+(second|minute|hour|day|week|month|year)s?\s+ago$/, (n, u) => `vor ${n} ${({ second: 'Sekunden', minute: 'Minuten', hour: 'Stunden', day: 'Tagen', week: 'Wochen', month: 'Monaten', year: 'Jahren' } as Record<string,string>)[u]}`],
+    [/^(\d+)\s+(seconds|minutes|hours|days|weeks|months|years)$/, (n, u) => `${n} ${({ seconds: 'Sekunden', minutes: 'Minuten', hours: 'Stunden', days: 'Tage', weeks: 'Wochen', months: 'Monate', years: 'Jahre' } as Record<string,string>)[u]}`],
+    [/^Invalid CitizenFX ID\d*$/, () => 'Ungültige CitizenFX-ID'],
+    [/^Invalid IDs:\s*(.+)$/, (ids) => `Ungültige IDs: ${ids}`],
+    [/^Error running command:\s*(.+)$/, (e) => `Fehler beim Ausführen des Befehls: ${e}`],
+];
+
 function translateString(value: string, lang: CloudLanguage): string {
     const trimmed = value.trim();
     if (!trimmed) return value;
+    if (lang === 'de') {
+        const direct = germanUi[trimmed];
+        if (direct) return value.replace(trimmed, direct);
+        for (const [rx, de] of germanPatterns) {
+            const m = trimmed.match(rx);
+            if (m) {
+                let i = 0;
+                return value.replace(trimmed, de.replace(/\{\}/g, () => m[++i] ?? ''));
+            }
+        }
+        for (const [rx, fn] of dynamicGerman) {
+            const m = trimmed.match(rx);
+            if (m) return value.replace(trimmed, fn(...m.slice(1)));
+        }
+    }
     const entry = dict[trimmed];
     if (entry) {
         const translated = lang === 'de' && !entry.de && /[äöüÄÖÜß]/.test(trimmed)
             ? trimmed
             : entry[lang];
         if (translated) return value.replace(trimmed, translated);
-        if (lang === 'en') return value; // source is English (or German w/o en entry)
+        if (lang === 'en') return value;
     }
     if (lang === 'de') {
         let out = value;
@@ -259,6 +299,10 @@ function translateString(value: string, lang: CloudLanguage): string {
         return out;
     }
     return value;
+}
+
+export function translateCloudString(value: string): string {
+    return translateString(value, getCloudLanguage());
 }
 
 function isSkipped(node: Node): boolean {
@@ -299,7 +343,7 @@ export function applyTranslations(root: ParentNode = document.body) {
     els.forEach((el) => {
         if (isSkipped(el)) return;
         const store = originalAttr.get(el) ?? {};
-        for (const attr of ['placeholder', 'aria-label']) {
+        for (const attr of ['placeholder', 'aria-label', 'title']) {
             const current = el.getAttribute(attr);
             if (current === null) continue;
             if (!(attr in store)) store[attr] = current;
@@ -330,7 +374,7 @@ export function initCloudLanguage() {
     });
     const startObserver = () => observer.observe(document.body, {
         childList: true, subtree: true, characterData: true,
-        attributes: true, attributeFilter: ['placeholder', 'aria-label'],
+        attributes: true, attributeFilter: ['placeholder', 'aria-label', 'title'],
     });
     if (document.body) startObserver();
     else document.addEventListener('DOMContentLoaded', startObserver);

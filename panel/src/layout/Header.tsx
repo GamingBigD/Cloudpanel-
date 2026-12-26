@@ -180,11 +180,11 @@ export function Header() {
                     <div className="w-sidebar hidden xl:flex justify-center">
                         <NavLink href="/">
                             {/* <h2 className="text-4xl font-bold text-pink-500 saturate-150">Option XYZ</h2> */}
-                            <LogoFullSquareGreen className="h-9 hover:scale-105 hover:brightness-110" />
+                            <span className="text-xl font-extrabold tracking-tight text-white">Cloud<span className="text-blue-400">Core</span> <span className="text-sm font-semibold text-blue-200">Panel</span></span>
                         </NavLink>
                     </div>
                     <NavLink href="/" className="hidden sm:max-xl:block">
-                        <LogoSquareGreen className="h-8 w-8 lg:h-10 lg:w-10 hover:scale-105 hover:brightness-110" />
+                        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-lg font-extrabold text-white shadow-lg shadow-blue-600/40">C</span>
                     </NavLink>
 
                     <div className="lg:hidden">

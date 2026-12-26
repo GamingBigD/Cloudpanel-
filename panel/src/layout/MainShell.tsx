@@ -22,7 +22,29 @@ import BreakpointDebugger from './BreakpointDebugger';
 import ActionModal from './ActionModal/ActionModal';
 import { useEffect } from 'react';
 import { actionModalUrlParam, useOpenActionModal } from '@/hooks/actionModal';
+import { Link, useLocation } from 'wouter';
+import { Home, TerminalSquare, Users, Settings } from 'lucide-react';
 
+
+
+function MobileBottomNav() {
+    const [loc] = useLocation();
+    const items = [
+        { href: '/', label: 'Start', icon: Home },
+        { href: '/server/console', label: 'Console', icon: TerminalSquare },
+        { href: '/players', label: 'Spieler', icon: Users },
+        { href: '/settings', label: 'Settings', icon: Settings },
+    ];
+    return (
+        <nav className="fixed inset-x-3 bottom-3 z-40 flex justify-around rounded-2xl border border-blue-400/40 bg-blue-950/95 py-2 shadow-2xl shadow-blue-950/60 backdrop-blur md:hidden">
+            {items.map(({ href, label, icon: Icon }) => (
+                <Link key={href} href={href} className={`flex flex-col items-center gap-0.5 px-3 text-[11px] font-semibold ${loc === href ? 'text-white' : 'text-blue-300'}`}>
+                    <Icon className="h-5 w-5" />{label}
+                </Link>
+            ))}
+        </nav>
+    );
+}
 
 export default function MainShell() {
     const expireSession = useExpireAuthData();
@@ -81,12 +103,13 @@ export default function MainShell() {
             <Header />
             <div className="md:px-3 min-h-full pt-[var(--page-pt)] pb-[var(--page-pb)] w-full max-w-[1920px] mx-auto flex flex-row gap-4">
                 <ServerSidebar />
-                <main className="flex flex-1 min-h-contentvh min-w-[360px]">
+                <main className="flex flex-1 min-h-contentvh min-w-0">
                     <MainRouter />
                 </main>
                 {window.txConsts.isWebInterface && <PlayerlistSidebar />}
             </div>
 
+            <MobileBottomNav />
             <MainSheets />
             <WarningBar />
             <ConfirmDialog />

@@ -11,6 +11,8 @@ import { useLocation } from 'wouter';
 import { TxConfigState } from '@shared/enums';
 import { ModalTabMessage } from '@/components/modal-tabs';
 import GenericSpinner from '@/components/GenericSpinner';
+import { Link } from 'wouter';
+import { TerminalSquare, Users, Settings, History, Gauge } from 'lucide-react';
 
 
 function DashboardPageInner() {
@@ -40,8 +42,26 @@ function DashboardPageInner() {
     }, []);
 
     return (
-        <div className="w-full min-w-96 flex flex-col gap-4">
-            <div className="w-full grid grid-cols-3 3xl:grid-cols-8 gap-4">
+        <div className="w-full min-w-0 flex flex-col gap-4">
+            <div className="rounded-3xl bg-gradient-to-br from-blue-600 via-blue-700 to-blue-900 p-5 text-white shadow-xl shadow-blue-900/40">
+                <div className="text-sm text-blue-100">CloudCore Panel</div>
+                <div className="text-2xl font-extrabold">Dein Server. Volle Kontrolle.</div>
+                <div className="mt-1 text-sm text-blue-100">Basiert auf txAdmin (MIT) · CloudCore Systems</div>
+            </div>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                {[
+                    { href: '/server/console', label: 'Console', icon: TerminalSquare },
+                    { href: '/players', label: 'Spieler', icon: Users },
+                    { href: '/settings', label: 'Einstellungen', icon: Settings },
+                    { href: '/history', label: 'Verlauf', icon: History },
+                ].map(({ href, label, icon: Icon }) => (
+                    <Link key={href} href={href} className="flex flex-col items-start gap-2 rounded-2xl border border-blue-500/30 bg-blue-950/60 p-4 font-semibold text-white transition hover:bg-blue-600">
+                        <Icon className="h-6 w-6 text-blue-300" />{label}
+                    </Link>
+                ))}
+            </div>
+
+            <div className="w-full grid grid-cols-1 sm:grid-cols-3 3xl:grid-cols-8 gap-4">
                 <PlayerDropCard />
                 <ServerStatsCard />
                 <ThreadPerfCard />

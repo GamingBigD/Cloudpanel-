@@ -162,6 +162,75 @@ export const getHostData = async (): Promise<HostDataReturnType> => {
 
 
 /**
+ * Echte Disk- und Netzwerkwerte fuer die CloudCore-Diagnose-Uebersicht.
+ * Keine IP-Adressen: nur Interface-Name, Zustand, Raten und Summen.
+ */
+export const getDiskNetworkData = async () => {
+    const gb = (bytesValue: number | null | undefined) => (
+        typeof bytesValue === 'number' && Number.isFinite(bytesValue)
+            ? Math.round((bytesValue / 1024 / 1024 / 1024) * 100) / 100
+            : null
+    );
+    let disk: {
+        usage: number | null; usedGb: number | null; totalGb: number | null;
+        availableGb: number | null; mount: string;
+    } = { usage: null, usedGb: null, totalGb: null, availableGb: null, mount: '--' };
+    let network: {
+        interfaceName: string; state: string;
+        rxBytesPerSecond: number | null; txBytesPerSecond: number | null;
+        rxTotalGb: number | null; txTotalGb: number | null;
+    } = {
+        interfaceName: '--', state: 'unbekannt',
+        rxBytesPerSecond: null, txBytesPerSecond: null,
+        rxTotalGb: null, txTotalGb: null,
+    };
+
+    try {
+        const filesystems = await si.fsSize();
+        const preferred = filesystems.find((item) => item.mount === '/')
+            || [...filesystems].sort((a, b) => b.size - a.size)[0];
+        if (preferred) {
+            disk = {
+                usage: Math.round(preferred.use * 10) / 10,
+                usedGb: gb(preferred.used),
+                totalGb: gb(preferred.size),
+                availableGb: gb(preferred.available),
+                mount: preferred.mount || '--',
+            };
+        }
+    } catch (error) {
+        console.verbose.error('Failed to get disk diagnostics.');
+        console.verbose.dir(error);
+    }
+
+    try {
+        const stats = await si.networkStats();
+        const preferred = [...stats]
+            .filter((item) => item.iface && item.iface !== 'lo')
+            .sort((a, b) => ((b.rx_bytes || 0) + (b.tx_bytes || 0)) - ((a.rx_bytes || 0) + (a.tx_bytes || 0)))[0]
+            || stats[0];
+        if (preferred) {
+            network = {
+                interfaceName: preferred.iface || '--',
+                state: preferred.operstate || 'unbekannt',
+                rxBytesPerSecond: typeof preferred.rx_sec === 'number' && preferred.rx_sec >= 0
+                    ? Math.round(preferred.rx_sec) : null,
+                txBytesPerSecond: typeof preferred.tx_sec === 'number' && preferred.tx_sec >= 0
+                    ? Math.round(preferred.tx_sec) : null,
+                rxTotalGb: gb(preferred.rx_bytes),
+                txTotalGb: gb(preferred.tx_bytes),
+            };
+        }
+    } catch (error) {
+        console.verbose.error('Failed to get network diagnostics.');
+        console.verbose.dir(error);
+    }
+
+    return { disk, network, load: os.loadavg(), cpuCount: os.cpus().length };
+}
+
+
+/**
  * Gets the Host Static Data from cache.
  */
 export const getHostStaticData = (): HostStaticDataType => {

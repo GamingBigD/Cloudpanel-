@@ -33,9 +33,9 @@ export const PageTabs: React.FC = () => {
         textColor="primary"
         onChange={(_, newVal) => setPage(newVal)}
       >
-        <StyledTab label="Main" wrapped disableFocusRipple />
-        <StyledTab label="Players" wrapped disableFocusRipple />
-        <StyledTab label="txAdmin" wrapped disableFocusRipple />
+        <StyledTab label="Haupt" wrapped disableFocusRipple />
+        <StyledTab label="Spieler" wrapped disableFocusRipple />
+        <StyledTab label="CloudCore" wrapped disableFocusRipple />
       </Tabs>
     </Box>
   );

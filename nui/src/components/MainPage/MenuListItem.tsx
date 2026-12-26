@@ -33,7 +33,10 @@ const classes = {
 
 const Root = styled('div')(({ theme }) => ({
   [`& .${classes.root}`]: {
-    borderRadius: 10,
+    borderRadius: 12,
+    marginBottom: 4,
+    background: "linear-gradient(90deg, rgba(14,70,140,0.55), rgba(8,38,78,0.55))",
+    border: "1px solid rgba(56,182,255,0.28)",
   },
 
   [`& .${classes.rootDisabled}`]: {
@@ -42,7 +45,7 @@ const Root = styled('div')(({ theme }) => ({
   },
 
   [`& .${classes.icon}`]: {
-    color: theme.palette.text.secondary,
+    color: "#38b6ff", filter: "drop-shadow(0 0 6px rgba(56,182,255,0.8))",
   },
 
   [`& .${classes.overrideText}`]: {

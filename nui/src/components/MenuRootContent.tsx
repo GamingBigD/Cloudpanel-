@@ -10,23 +10,38 @@ interface TxAdminLogoProps {
   themeName: string;
 }
 
-const TxAdminLogo: React.FC<TxAdminLogoProps> = ({ themeName }) => {
-  const imgName = themeName === 'fivem' ? 'txadmin.png' : 'txadmin-redm.png';
+const TxAdminLogo: React.FC<TxAdminLogoProps> = () => {
   return (
-    <Box my={1} display="flex" justifyContent="center">
-      <img src={`images/${imgName}`} alt="txAdmin logo" />
+    <Box my={1} display="flex" flexDirection="column" alignItems="center">
+      <Typography style={{ fontWeight: 900, fontSize: 30, letterSpacing: 1, color: "#fff", textShadow: "0 0 18px rgba(30,155,255,0.95), 0 2px 0 rgba(0,80,180,0.8)" }}>
+        Cloud<span style={{ color: "#38b6ff" }}>Core</span>
+      </Typography>
+      <Typography style={{ fontSize: 11, letterSpacing: 3, color: "#9fd8ff", marginTop: -4 }}>
+        PANEL · /cloudcore
+      </Typography>
     </Box>
   )
 };
 
 const StyledRoot = styled(Box)(({ theme }) => ({
   height: "fit-content",
-  background: theme.palette.background.default,
-  width: 325,
-  borderRadius: 15,
+  background: "linear-gradient(165deg, rgba(10,60,130,0.97) 0%, rgba(6,24,46,0.98) 45%, rgba(4,16,34,0.98) 100%)",
+  width: 340,
+  borderRadius: 20,
+  border: "2px solid rgba(56,182,255,0.95)",
+  boxShadow: "0 0 0 1px rgba(160,225,255,0.35), 0 0 28px rgba(30,155,255,0.75), 0 0 70px rgba(0,110,255,0.45), inset 0 0 24px rgba(30,155,255,0.18)",
   display: "flex",
   flexDirection: "column",
   userSelect: "none",
+  position: "relative",
+  overflow: "hidden",
+  "&::before": {
+    content: '""',
+    position: "absolute",
+    top: 0, left: 0, right: 0, height: 5,
+    background: "linear-gradient(90deg, transparent, #38b6ff, #bfe9ff, #38b6ff, transparent)",
+    boxShadow: "0 0 16px rgba(56,182,255,0.95)",
+  },
 }));
 
 export const MenuRootContent: React.FC = React.memo(() => {
@@ -54,7 +69,7 @@ export const MenuRootContent: React.FC = React.memo(() => {
           fontSize: 12,
         }}
       >
-        v{serverCtx.txAdminVersion}
+        CloudCore v{serverCtx.txAdminVersion} · basiert auf txAdmin (MIT)
         {versionPad}
       </Typography>
       <PageTabs />

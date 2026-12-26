@@ -4,10 +4,10 @@ export default {
   palette: {
     mode: "dark",
     primary: {
-      main: "rgba(0,197,140,0.87)",
+      main: "#1e9bff",
     },
     success: {
-      main: "rgba(0,149,108,0.87)",
+      main: "#00c2ff",
     },
     warning: {
       main: "rgb(255,189,22)",
@@ -19,18 +19,18 @@ export default {
       main: "rgb(9,96,186)",
     },
     background: {
-      default: "#151a1f",
-      paper: "#24282B",
+      default: "#06182e",
+      paper: "#0a2547",
     },
     action: {
-      selected: "rgba(255, 255, 255, 0.1)",
+      selected: "rgba(30, 155, 255, 0.28)",
     },
     secondary: {
       main: "#fff",
     },
     text: {
       primary: "#fff",
-      secondary: "rgba(221,221,221,0.54)",
+      secondary: "rgba(190,225,255,0.75)",
     },
   },
   components: {
@@ -39,8 +39,9 @@ export default {
         root: {
           border: "1px solid transparent",
           "&.Mui-selected": {
-            backgroundColor: "rgba(255, 255, 255, 0.1)",
-            border: "1px solid rgba(255, 255, 255, 0.15)",
+            backgroundColor: "rgba(30, 155, 255, 0.30)",
+            border: "1px solid rgba(80, 190, 255, 0.9)",
+            boxShadow: "0 0 14px rgba(30,155,255,0.55), inset 0 0 12px rgba(30,155,255,0.25)",
           },
         },
       },
@@ -50,8 +51,9 @@ export default {
         root: {
           border: "1px solid transparent",
           "&.Mui-selected": {
-            backgroundColor: "rgba(255, 255, 255, 0.1)",
-            border: "1px solid rgba(255, 255, 255, 0.15)",
+            backgroundColor: "rgba(30, 155, 255, 0.30)",
+            border: "1px solid rgba(80, 190, 255, 0.9)",
+            boxShadow: "0 0 14px rgba(30,155,255,0.55), inset 0 0 12px rgba(30,155,255,0.25)",
           },
         },
       },

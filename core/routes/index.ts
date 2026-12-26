@@ -76,4 +76,4 @@ export {
     post as dev_post,
 } from './devDebug.js';
 
-export { cloudcore_status, cloudcore_branding, cloudcore_logs, cloudcore_archive, cloudcore_settings, cloudcore_admins } from './cloudcore';
+export { cloudcore_status, cloudcore_branding, cloudcore_logs, cloudcore_archive, cloudcore_settings, cloudcore_admins, cloudcore_resources } from './cloudcore';

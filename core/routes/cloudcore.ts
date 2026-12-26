@@ -1,4 +1,6 @@
 import fs from 'node:fs';
+import os from 'node:os';
+import { SYM_SYSTEM_AUTHOR } from '@lib/symbols';
 import path from 'node:path';
 import { txEnv } from '@core/globalData';
 import { AuthedCtx } from '@modules/WebServer/ctxTypes';
@@ -293,4 +295,41 @@ export async function cloudcore_admins(ctx: AuthedCtx) {
             tempPasswords: admins.filter((a: any) => a.tempPassword).length,
         },
     });
+}
+
+// ---- CloudCore Ressourcen-Seite ----
+const sizeCache = new Map<string,{ts:number,mb:number}>();
+function folderSizeMb(dir:string): number|null {
+  const hit=sizeCache.get(dir); if(hit && Date.now()-hit.ts<60000) return hit.mb;
+  let bytes=0, files=0;
+  const walk=(d:string,depth:number)=>{ if(depth>6||files>4000) return; let entries:any[]=[]; try{entries=fs.readdirSync(d,{withFileTypes:true})}catch{return}
+    for(const e of entries){ const f=path.join(d,e.name); if(e.isDirectory()) walk(f,depth+1); else if(e.isFile()){files++; try{bytes+=fs.statSync(f).size}catch{}} } };
+  walk(dir,0); const mb=Math.round(bytes/104857.6)/10; sizeCache.set(dir,{ts:Date.now(),mb}); return mb;
+}
+export async function cloudcore_resources(ctx: AuthedCtx) {
+  if (!txCore.fxRunner.child?.isAlive) return ctx.send({error:'Ressourcen sind nur verfügbar, wenn der Server läuft.'});
+  txCore.fxRunner.sendCommand('txaReportResources', [], SYM_SYSTEM_AUTHOR);
+  const started=Date.now();
+  while(Date.now()-started<2500){
+    const report=txCore.fxResources.resourceReport;
+    if(report && Date.now()-new Date(report.ts).getTime()<=2500 && Array.isArray(report.resources)) break;
+    await new Promise(r=>setTimeout(r,100));
+  }
+  const raw=txCore.fxResources.resourceReport?.resources||[];
+  const boot=new Map<string,number>(); for(const b of (txCore.fxResources.latestBootLog||[])) if(b.duration>=0) boot.set(b.resource,b.duration);
+  const errorLines=readLogs('','error',1000).lines;
+  const resources=raw.filter((r:any)=>r?.name&&r?.status).map((r:any)=>{
+    const name=String(r.name); const resPath=String(r.path||'');
+    const group=resPath.includes('system_resources')?'System':(resPath.split('/resources/')[1]?.split('/').slice(0,-1).join('/')||'Hauptordner');
+    const errors=errorLines.filter((line:string)=>line.includes(`[${name}]`)||line.toLowerCase().includes(name.toLowerCase())).slice(-5);
+    return {name,status:String(r.status),group,version:String(r.version||'').trim(),author:String(r.author||'').trim(),description:String(r.description||'').trim().slice(0,240),bootMs:boot.has(name)?boot.get(name):null,sizeMb:resPath?folderSizeMb(resPath):null,errorCount:errors.length,errors};
+  }).sort((a:any,b:any)=>a.name.localeCompare(b.name));
+  const totalRam=os.totalmem()/1048576, freeRam=os.freemem()/1048576;
+  ctx.send({resources,canControl:ctx.admin.hasPermission('commands.resources'),stats:{
+    total:resources.length,started:resources.filter((r:any)=>r.status==='started').length,stopped:resources.filter((r:any)=>r.status!=='started').length,
+    errors:resources.filter((r:any)=>r.errorCount>0).length,totalSizeMb:Math.round(resources.reduce((s:number,r:any)=>s+(r.sizeMb||0),0)*10)/10,
+    hostRamTotalMb:Math.round(totalRam),hostRamUsedMb:Math.round(totalRam-freeRam),panelRamMb:Math.round(process.memoryUsage().rss/1048576),
+    load1:Math.round(os.loadavg()[0]*100)/100,cpuCount:os.cpus().length,
+    note:'FXServer liefert kein echtes RAM/CPU pro Resource; gezeigt werden Serverwerte, Startzeit und Ordnergröße.'
+  }});
 }

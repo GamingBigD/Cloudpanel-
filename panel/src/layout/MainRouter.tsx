@@ -23,6 +23,7 @@ import UnauthorizedPage from "@/pages/UnauthorizedPage";
 import DiagnosticsPage from "@/pages/Diagnostics/DiagnosticsPage";
 import CloudCorePage from "@/pages/CloudCorePage";
 import AdminsPage from "@/pages/AdminsPage";
+import ResourcesPage from "@/pages/ResourcesPage";
 import AdvancedPage from "@/pages/AdvancedPage";
 
 
@@ -106,8 +107,8 @@ const allRoutes: RouteType[] = [
     },
     {
         path: '/server/resources',
-        title: 'Resources',
-        Page: <Iframe legacyUrl="resources" />
+        title: 'Ressourcen',
+        Page: <ResourcesPage />
     },
     {
         path: '/server/server-log',

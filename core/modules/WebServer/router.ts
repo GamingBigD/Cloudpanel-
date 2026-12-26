@@ -121,6 +121,7 @@ export default () => {
     router.post('/cloudcore/archive', apiAuthMw, routes.cloudcore_archive);
     router.post('/cloudcore/settings', apiAuthMw, routes.cloudcore_settings);
     router.get('/cloudcore/admins', apiAuthMw, routes.cloudcore_admins);
+    router.get('/cloudcore/resources', apiAuthMw, routes.cloudcore_resources);
 
     //Host routes
     router.get('/host/status', hostAuthMw, routes.host_status);

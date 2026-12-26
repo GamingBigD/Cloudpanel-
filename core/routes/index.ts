@@ -75,3 +75,5 @@ export {
     get as dev_get,
     post as dev_post,
 } from './devDebug.js';
+
+export { cloudcore_status, cloudcore_logs, cloudcore_archive, cloudcore_settings } from './cloudcore';

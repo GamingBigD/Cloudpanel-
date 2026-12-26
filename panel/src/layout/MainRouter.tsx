@@ -21,6 +21,7 @@ import PlayerDropsPage from "@/pages/PlayerDropsPage/PlayerDropsPage";
 import SettingsPage from "@/pages/Settings/SettingsPage";
 import UnauthorizedPage from "@/pages/UnauthorizedPage";
 import DiagnosticsPage from "@/pages/Diagnostics/DiagnosticsPage";
+import CloudCorePage from "@/pages/CloudCorePage";
 import AdvancedPage from "@/pages/AdvancedPage";
 
 
@@ -88,6 +89,7 @@ const allRoutes: RouteType[] = [
         Page: <SystemLogPage pageName="action" />
     },
 
+    { path: '/cloudcore', title: 'CloudCore', Page: <CloudCorePage /> },
     //Server Routes
     {
         path: '/',

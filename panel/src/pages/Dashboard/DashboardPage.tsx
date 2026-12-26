@@ -12,7 +12,7 @@ import { TxConfigState } from '@shared/enums';
 import { ModalTabMessage } from '@/components/modal-tabs';
 import GenericSpinner from '@/components/GenericSpinner';
 import { Link } from 'wouter';
-import { TerminalSquare, Users, Settings, History, Gauge } from 'lucide-react';
+import { TerminalSquare, Users, Settings, History, Gauge, Cloud } from 'lucide-react';
 
 
 function DashboardPageInner() {
@@ -54,6 +54,7 @@ function DashboardPageInner() {
                     { href: '/players', label: 'Spieler', icon: Users },
                     { href: '/settings', label: 'Einstellungen', icon: Settings },
                     { href: '/history', label: 'Verlauf', icon: History },
+                    { href: '/cloudcore', label: 'CloudCore', icon: Cloud },
                 ].map(({ href, label, icon: Icon }) => (
                     <Link key={href} href={href} className="flex flex-col items-start gap-2 rounded-2xl border border-blue-500/30 bg-blue-950/60 p-4 font-semibold text-white transition hover:bg-blue-600">
                         <Icon className="h-6 w-6 text-blue-300" />{label}

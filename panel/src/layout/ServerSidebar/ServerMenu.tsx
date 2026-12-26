@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils';
 import { TxConfigState } from '@shared/enums';
 import { GlobalStatusType } from '@shared/socketioTypes';
 import { useAtomValue } from 'jotai';
-import { BoxIcon, ChevronRightSquareIcon, DnaIcon, EyeIcon, FileEditIcon, HourglassIcon, LayoutDashboardIcon } from 'lucide-react';
+import { BoxIcon, ChevronRightSquareIcon, DnaIcon, EyeIcon, FileEditIcon, HourglassIcon, LayoutDashboardIcon, CloudIcon } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'wouter';
 
@@ -83,6 +83,9 @@ export default function ServerMenu() {
             <div className="space-y-1 select-none">
                 <MenuNavLink href="/">
                     <LayoutDashboardIcon className="mr-2 h-4 w-4" />Dashboard
+                </MenuNavLink>
+                <MenuNavLink href="/cloudcore">
+                    <CloudIcon className="mr-2 h-4 w-4" />CloudCore
                 </MenuNavLink>
                 <MenuNavLink href="/server/console" disabled={!hasPerm('console.view')}>
                     <ChevronRightSquareIcon className="mr-2 h-4 w-4" />Live Console

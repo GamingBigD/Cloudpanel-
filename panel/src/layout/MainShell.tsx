@@ -23,7 +23,7 @@ import ActionModal from './ActionModal/ActionModal';
 import { useEffect } from 'react';
 import { actionModalUrlParam, useOpenActionModal } from '@/hooks/actionModal';
 import { Link, useLocation } from 'wouter';
-import { Home, TerminalSquare, Users, Settings } from 'lucide-react';
+import { Home, TerminalSquare, Users, Settings, Cloud } from 'lucide-react';
 
 
 
@@ -33,7 +33,7 @@ function MobileBottomNav() {
         { href: '/', label: 'Start', icon: Home },
         { href: '/server/console', label: 'Console', icon: TerminalSquare },
         { href: '/players', label: 'Spieler', icon: Users },
-        { href: '/settings', label: 'Settings', icon: Settings },
+        { href: '/settings', label: 'Settings', icon: Settings, Cloud },
     ];
     return (
         <nav className="fixed inset-x-3 bottom-3 z-40 flex justify-around rounded-2xl border border-blue-400/40 bg-blue-950/95 py-2 shadow-2xl shadow-blue-950/60 backdrop-blur md:hidden">

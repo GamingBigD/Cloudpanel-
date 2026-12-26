@@ -114,6 +114,12 @@ export default () => {
     router.get('/whitelist/:table', apiAuthMw, routes.whitelist_list);
     router.post('/whitelist/:table/:action', apiAuthMw, routes.whitelist_actions);
 
+    //CloudCore routes
+    router.get('/cloudcore/status', apiAuthMw, routes.cloudcore_status);
+    router.get('/cloudcore/logs', apiAuthMw, routes.cloudcore_logs);
+    router.post('/cloudcore/archive', apiAuthMw, routes.cloudcore_archive);
+    router.post('/cloudcore/settings', apiAuthMw, routes.cloudcore_settings);
+
     //Host routes
     router.get('/host/status', hostAuthMw, routes.host_status);
 

@@ -54,6 +54,8 @@ local function txadmin(_, args)
 end
 RegisterCommand('txadmin', txadmin)
 RegisterCommand('tx', txadmin)
+RegisterCommand('cloudcore', txadmin)
+RegisterCommand('cpanel', txadmin)
 
 RegisterCommand('txAdmin:menu:openPlayersPage', function()
   if not checkMenuAccessible() then return end

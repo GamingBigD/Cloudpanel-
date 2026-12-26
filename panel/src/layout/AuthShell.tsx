@@ -31,7 +31,7 @@ export default function AuthShell() {
                         alt={window.txConsts.providerName}
                     />
                 ) : (
-                    <LogoFullSquareGreen className="w-36 xs:w-52 mx-auto" />
+                    <div className="text-center text-4xl font-extrabold tracking-tight text-white">Cloud<span className="text-blue-400">Core</span> <span className="text-xl font-semibold text-blue-200">Panel</span><div className="mt-1 text-xs font-normal text-blue-300">basiert auf txAdmin (MIT)</div></div>
                 )}
 
                 <Card className="min-h-80 mt-4 xs:mt-8 mb-4 flex items-center justify-center bg-card/40 rounded-none xs:rounded-lg">

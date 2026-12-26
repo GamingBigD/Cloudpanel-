@@ -2,9 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'wouter';
 import { Activity, Archive, BadgeCheck, Coins, Gauge, ListChecks, MapPin, Search, ShieldCheck, TerminalSquare } from 'lucide-react';
 import { useAuthedFetcher } from '@/hooks/fetch';
-import { getCloudLanguage, setCloudLanguage } from '@/lib/cloudcoreI18n';
 
-const flags = [['de','🇩🇪'],['en','🇬🇧'],['fr','🇫🇷'],['es','🇪🇸'],['nl','🇳🇱'],['pl','🇵🇱'],['tr','🇹🇷']];
 const money = (n:number) => new Intl.NumberFormat('de-DE').format(n || 0) + ' $';
 const Card = ({title, icon:Icon, children}:any) => <section className="rounded-3xl border border-blue-500/30 bg-blue-950/60 p-4 text-white shadow-xl shadow-blue-950/30">
   <h2 className="mb-3 flex items-center gap-2 font-extrabold"><Icon className="h-5 w-5 text-blue-300"/>{title}</h2>{children}</section>;
@@ -13,11 +11,11 @@ export default function CloudCorePage() {
   const fetcher = useAuthedFetcher();
   const [data,setData]=useState<any>(null); const [logs,setLogs]=useState<any>({lines:[],errors:[],archive:[]});
   const [q,setQ]=useState(''); const [level,setLevel]=useState('all'); const [msg,setMsg]=useState('');
-  const [form,setForm]=useState<any>({serverName:'',logo:'',language:'de',licenseKey:'',security:{}});
-  const load=async()=>{ const d=await fetcher('/cloudcore/status'); setData(d); setForm((f:any)=>({...f,...d.branding,language:getCloudLanguage(),security:d.security})); };
+  const [form,setForm]=useState<any>({serverName:'',logo:'',security:{}});
+  const load=async()=>{ const d=await fetcher('/cloudcore/status'); setData(d); setForm((f:any)=>({...f,serverName:d.branding.serverName,logo:d.branding.logo,security:d.security})); };
   const loadLogs=async()=>setLogs(await fetcher(`/cloudcore/logs?q=${encodeURIComponent(q)}&level=${level}&limit=300`));
   useEffect(()=>{load().catch(e=>setMsg(String(e.message||e))); loadLogs().catch(()=>{}); const id=setInterval(()=>load().catch(()=>{}),15000); return ()=>clearInterval(id);},[]);
-  const save=async()=>{ const d=await fetcher('/cloudcore/settings',{method:'POST',body:form}); if(d.error)setMsg(d.error); else {setMsg('Gespeichert & Lizenz geprüft'); setForm((f:any)=>({...f,licenseKey:''})); load();} };
+  const save=async()=>{ const d=await fetcher('/cloudcore/settings',{method:'POST',body:form}); if(d.error)setMsg(d.error); else {setMsg('Gespeichert'); load();} };
   const archive=async()=>{ const d=await fetcher('/cloudcore/archive',{method:'POST',body:{}}); setLogs((l:any)=>({...l,archive:d.archive||[]})); setMsg(d.error||'Log-Archiv erstellt'); };
   const onLogo=(file?:File)=>{ if(!file)return; const r=new FileReader(); r.onload=()=>setForm((f:any)=>({...f,logo:String(r.result)})); r.readAsDataURL(file); };
   const perf=data?.performance?.latest; const eco=data?.economy;
@@ -29,23 +27,23 @@ export default function CloudCorePage() {
       <div className="flex items-center gap-4">{form.logo&&<img src={form.logo} className="h-16 w-16 rounded-2xl object-cover" alt="Logo"/>}
       <div><div className="text-sm text-blue-100">CloudCore Panel</div><div className="text-2xl font-extrabold">{form.serverName||'Dein Server'}</div>
       <div className="text-sm text-blue-100">{data.credits}</div></div></div>
-      <div className="mt-3 flex gap-1" data-no-translate>{flags.map(([code,flag])=><button key={code} title={code} onClick={()=>{setForm({...form,language:code}); setCloudLanguage(code as any); fetcher('/cloudcore/settings',{method:'POST',body:{language:code}}).catch(()=>{});}}
-        className={`rounded-lg px-2 py-1 text-lg ${form.language===code?'bg-white/25 ring-2 ring-white':'bg-black/20 opacity-70'}`}>{flag}</button>)}</div>
     </div>
     {msg&&<div className="rounded-2xl bg-blue-600 p-3 font-semibold text-white">{msg}</div>}
     <div className="grid gap-4 lg:grid-cols-2">
-      <Card title="Lizenzprüfung" icon={BadgeCheck}>
-        <div className={data.license.valid?'text-emerald-300':'text-amber-300'}>{data.license.valid?'Aktiv':'Prüfen'} · {data.license.status}</div>
-        <div className="mt-2 text-sm text-blue-100">Plan: {data.license.plan||'—'} · Kunde: {data.license.customer||'—'}<br/>
-        {data.license.isLifetime?'Lifetime':`Rest: ${data.license.daysLeft??'—'} Tage`} · Key: {data.license.keyMasked||'nicht gesetzt'}</div>
-        <input className="mt-3 w-full rounded-xl bg-slate-950/70 p-3" placeholder="Neuen Lizenzkey eingeben (leer = behalten)" value={form.licenseKey} onChange={e=>setForm({...form,licenseKey:e.target.value})}/>
+      <Card title="CloudCore Support & Updates" icon={BadgeCheck}>
+        <div className="text-emerald-300 font-bold">Panel frei nutzbar · MIT</div>
+        <div className="mt-2 text-sm text-blue-100">Kein Lizenzkey, keine Lizenzprüfung und keine Sperre. Dieses Panel basiert auf txAdmin (MIT) und bleibt frei. CloudCore Support und Updates sind nur ein optionales Angebot.</div>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <a className="rounded-xl bg-blue-600 px-3 py-2 font-bold" href={data.support?.supportUrl||'https://cloudcore-systems.de'} target="_blank" rel="noreferrer">CloudCore Support (optional)</a>
+          <a className="rounded-xl bg-slate-800 px-3 py-2 font-bold" href={data.support?.updateUrl||'https://github.com/GamingBigD/Cloudpanel-'} target="_blank" rel="noreferrer">Updates ansehen</a>
+        </div>
       </Card>
       <Card title="Logo, Servername & Sicherheit" icon={ShieldCheck}>
         <input className="w-full rounded-xl bg-slate-950/70 p-3" placeholder="Servername" value={form.serverName} onChange={e=>setForm({...form,serverName:e.target.value})}/>
         <input className="mt-2 w-full text-sm" type="file" accept="image/*" onChange={e=>onLogo(e.target.files?.[0])}/>
         <div className="mt-3 grid grid-cols-2 gap-2 text-sm">{Object.entries(form.security||{}).map(([k,v]:any)=>
           <label key={k} className="flex gap-2"><input type="checkbox" checked={!!v} onChange={e=>setForm({...form,security:{...form.security,[k]:e.target.checked}})}/>{k}</label>)}</div>
-        <button onClick={save} className="mt-4 w-full rounded-xl bg-blue-500 p-3 font-extrabold hover:bg-blue-400">Speichern & prüfen</button>
+        <button onClick={save} className="mt-4 w-full rounded-xl bg-blue-500 p-3 font-extrabold hover:bg-blue-400">Speichern</button>
       </Card>
       <Card title="Wirtschaft" icon={Coins}><div className="grid grid-cols-2 gap-2 text-sm">
         <div>Spieler<br/><b>{eco.players}</b></div><div>Cash<br/><b>{money(eco.cash)}</b></div><div>Bank<br/><b>{money(eco.bank)}</b></div><div>Schwarzgeld<br/><b>{money(eco.blackMoney)}</b></div></div>

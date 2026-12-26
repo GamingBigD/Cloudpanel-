@@ -1,17 +1,17 @@
 // CloudCore UI language layer.
 // txAdmin's own panel UI is hard-coded English (locale/*.json only covers
 // chat/Discord messages), so CloudCore translates the visible UI here.
-// Default language is German; the flag picker persists the choice in
-// localStorage and (when logged in) in the CloudCore settings on the server.
+// Default language is German. The language is changed only in Settings
+// (General > Language); the choice persists in localStorage and on the server.
 
 export const cloudLanguages = [
-    ['de', '🇩🇪', 'Deutsch'],
-    ['en', '🇬🇧', 'English'],
-    ['fr', '🇫🇷', 'Français'],
-    ['es', '🇪🇸', 'Español'],
-    ['nl', '🇳🇱', 'Nederlands'],
-    ['pl', '🇵🇱', 'Polski'],
-    ['tr', '🇹🇷', 'Türkçe'],
+    ['de', 'Deutsch'],
+    ['en', 'English'],
+    ['fr', 'Français'],
+    ['es', 'Español'],
+    ['nl', 'Nederlands'],
+    ['pl', 'Polski'],
+    ['tr', 'Türkçe'],
 ] as const;
 export type CloudLanguage = typeof cloudLanguages[number][0];
 const codes = cloudLanguages.map(([c]) => c) as string[];
@@ -207,7 +207,10 @@ const dict: Dict = {
     'OPTIONAL': { de: 'OPTIONAL' },
     'REQUIRED': { de: 'ERFORDERLICH' },
     // CloudCore page (German source -> other languages)
-    'Lizenzprüfung': { en: 'License check', fr: 'Vérification de licence', es: 'Comprobación de licencia', nl: 'Licentiecontrole', pl: 'Sprawdzanie licencji', tr: 'Lisans kontrolü' },
+    'CloudCore Support & Updates': { en: 'CloudCore Support & Updates', fr: 'Support et mises à jour CloudCore', es: 'Soporte y actualizaciones de CloudCore', nl: 'CloudCore-ondersteuning en updates', pl: 'Wsparcie i aktualizacje CloudCore', tr: 'CloudCore Destek ve Güncellemeler' },
+    'Panel frei nutzbar · MIT': { en: 'Panel free to use · MIT', fr: 'Panel libre d’utilisation · MIT', es: 'Panel de uso libre · MIT', nl: 'Panel vrij te gebruiken · MIT', pl: 'Panel do swobodnego użytku · MIT', tr: 'Panel ücretsiz kullanılabilir · MIT' },
+    'CloudCore Support (optional)': { en: 'CloudCore Support (optional)', fr: 'Support CloudCore (optionnel)', es: 'Soporte de CloudCore (opcional)', nl: 'CloudCore-ondersteuning (optioneel)', pl: 'Wsparcie CloudCore (opcjonalnie)', tr: 'CloudCore Destek (isteğe bağlı)' },
+    'Updates ansehen': { en: 'View updates', fr: 'Voir les mises à jour', es: 'Ver actualizaciones', nl: 'Updates bekijken', pl: 'Zobacz aktualizacje', tr: 'Güncellemeleri gör' },
     'Wirtschaft': { en: 'Economy', fr: 'Économie', es: 'Economía', nl: 'Economie', pl: 'Ekonomia', tr: 'Ekonomi' },
     'Live-Karte': { en: 'Live map', fr: 'Carte en direct', es: 'Mapa en vivo', nl: 'Live kaart', pl: 'Mapa na żywo', tr: 'Canlı harita' },
     'Schnellzugriff': { en: 'Quick access', fr: 'Accès rapide', es: 'Acceso rápido', nl: 'Snelle toegang', pl: 'Szybki dostęp', tr: 'Hızlı erişim' },
@@ -225,7 +228,7 @@ const dict: Dict = {
 // Longer fragments replaced inside sentences (German only, safe phrases).
 const fragments: [string, string][] = [
     ['Wrong username or password', 'Falscher Benutzername oder falsches Passwort'],
-    ['The language to use on Chat/Discord messages.', 'Die Sprache für Chat-/Discord-Nachrichten. Die Panel-Sprache stellst du oben rechts über die Flaggen ein.'],
+    ['The language to use on Chat/Discord messages.', 'Die Sprache für Panel, Chat und Discord-Nachrichten. Standard ist Deutsch.'],
     ['Your server timezone is set to', 'Deine Server-Zeitzone ist'],
     ['It is recommended that you configure at least one.', 'Es wird empfohlen, mindestens eine zu konfigurieren.'],
     ['The player will be able to rejoin the server.', 'Der Spieler kann dem Server wieder beitreten.'],
@@ -296,7 +299,7 @@ export function applyTranslations(root: ParentNode = document.body) {
     els.forEach((el) => {
         if (isSkipped(el)) return;
         const store = originalAttr.get(el) ?? {};
-        for (const attr of ['placeholder', 'title', 'aria-label']) {
+        for (const attr of ['placeholder', 'aria-label']) {
             const current = el.getAttribute(attr);
             if (current === null) continue;
             if (!(attr in store)) store[attr] = current;
@@ -327,7 +330,7 @@ export function initCloudLanguage() {
     });
     const startObserver = () => observer.observe(document.body, {
         childList: true, subtree: true, characterData: true,
-        attributes: true, attributeFilter: ['placeholder', 'title', 'aria-label'],
+        attributes: true, attributeFilter: ['placeholder', 'aria-label'],
     });
     if (document.body) startObserver();
     else document.addEventListener('DOMContentLoaded', startObserver);

@@ -7,6 +7,8 @@ import { Select, SelectContent, SelectItem, SelectSeparator, SelectTrigger, Sele
 import InlineCode from "@/components/InlineCode"
 import TxAnchor from "@/components/TxAnchor"
 import { txToast } from "@/components/TxToaster"
+import { cloudLanguages, setCloudLanguage, type CloudLanguage } from "@/lib/cloudcoreI18n"
+import { useAuthedFetcher } from "@/hooks/fetch"
 
 
 const detectBrowserLanguage = () => {
@@ -31,6 +33,7 @@ export const pageConfigs = {
 } as const;
 
 export default function ConfigCardGeneral({ cardCtx, pageCtx }: SettingsCardProps) {
+    const cloudFetcher = useAuthedFetcher();
     const [states, dispatch] = useReducer(
         configsReducer<typeof pageConfigs>,
         null,
@@ -71,6 +74,13 @@ export default function ConfigCardGeneral({ cardCtx, pageCtx }: SettingsCardProp
             return txToast.error('The Server Name is too big.');
         }
         pageCtx.saveChanges(cardCtx, localConfigs);
+        // Panel language follows this Settings language (German by default).
+        // The choice is saved locally and in the CloudCore settings on the server.
+        const lang = localConfigs.general?.language;
+        if (cloudLanguages.some(([code]) => code === lang)) {
+            setCloudLanguage(lang as CloudLanguage);
+            cloudFetcher('/cloudcore/settings', { method: 'POST', body: { language: lang } }).catch(() => {});
+        }
     }
 
     //Small QOL to hoist the detected browser language to the top of the list
@@ -141,7 +151,7 @@ export default function ConfigCardGeneral({ cardCtx, pageCtx }: SettingsCardProp
                     </SelectContent>
                 </Select>
                 <SettingItemDesc>
-                    The language to use on Chat/Discord messages. <br />
+                    The language to use in the panel and on Chat/Discord messages. German is the default. <br />
                     You can customize the phrases/words by using the <InlineCode>Custom</InlineCode> option. <br />
                     For more information, please read the <TxAnchor href="https://github.com/tabarra/txAdmin/blob/master/docs/translation.md">documentation</TxAnchor>.
                 </SettingItemDesc>

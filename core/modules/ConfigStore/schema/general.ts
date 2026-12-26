@@ -13,7 +13,7 @@ const serverName = typeDefinedConfig({
 
 const language = typeDefinedConfig({
     name: 'Language',
-    default: 'en',
+    default: 'de',
     validator: z.string().min(2).refine(
         (value) => (value === 'custom' || localeMap[value] !== undefined),
         (value) => ({ message: `Invalid language code \`${value ?? '??'}\`.` }),

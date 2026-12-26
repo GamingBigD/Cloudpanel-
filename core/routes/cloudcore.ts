@@ -15,9 +15,8 @@ const writeJson = (file: string, data: any) => {
     fs.writeFileSync(tmp, JSON.stringify(data, null, 2), { mode: 0o600 });
     fs.renameSync(tmp, file);
 };
-const mask = (value?: string) => value ? `${value.slice(0, 4)}••••${value.slice(-4)}` : '';
 const defaults = {
-    serverName: '', logo: '', language: 'de', licenseKey: '', instanceId: '',
+    serverName: '', logo: '', language: 'de',
     security: { loginLock: true, ipWhitelist: false, twoFactorHint: true, auditLog: true },
 };
 function loadCloud() {
@@ -27,33 +26,8 @@ function loadCloud() {
         ...defaults, ...cloud,
         serverName: cloud.serverName || legacy.panelTitle || legacy.serverName || '',
         language: cloud.language || legacy.language || 'de',
-        licenseKey: cloud.licenseKey || legacy.licenseKey || '',
-        instanceId: cloud.instanceId || legacy.instanceId || '',
         security: { ...defaults.security, ...(cloud.security || {}) },
-        legacyCache: legacy.licenseCache || null,
     };
-}
-async function validateLicense(cloud: any) {
-    if (!cloud.licenseKey) return { valid: false, status: 'missing', message: 'Keine Lizenz hinterlegt' };
-    const url = new URL('https://cloudcore-systems.de/api/licenses/validate');
-    url.searchParams.set('key', cloud.licenseKey);
-    url.searchParams.set('product', 'panel');
-    if (cloud.instanceId) url.searchParams.set('instanceId', cloud.instanceId);
-    if (cloud.serverName) url.searchParams.set('serverName', cloud.serverName);
-    try {
-        const res = await fetch(url, { signal: AbortSignal.timeout(8000) });
-        const data: any = await res.json().catch(() => ({}));
-        const valid = Boolean(data.valid ?? data.ok ?? data.active ?? (res.ok && data.status === 'active'));
-        return { valid, status: data.status || (valid ? 'active' : 'invalid'), plan: data.plan || data.product || null,
-            customer: data.customer || null, expiresAt: data.expiresAt || data.expiry || null,
-            daysLeft: data.daysLeft ?? null, isLifetime: Boolean(data.isLifetime), checkedAt: new Date().toISOString() };
-    } catch {
-        const cache = cloud.legacyCache;
-        return { valid: Boolean(cache?.valid), status: cache ? 'offline-cache' : 'offline',
-            plan: cache?.plan || null, customer: cache?.customer || null, expiresAt: cache?.expiresAt || null,
-            daysLeft: cache?.daysLeft ?? null, isLifetime: Boolean(cache?.isLifetime), checkedAt: new Date().toISOString(),
-            message: 'CloudCore API nicht erreichbar, Cache/Grace-Prüfung' };
-    }
 }
 function economy() {
     const db = readJson(path.join(dataDir(), 'playersDB.json'), {});
@@ -113,7 +87,12 @@ export async function cloudcore_status(ctx: AuthedCtx) {
     const players = txCore.fxPlayerlist.getPlayerList();
     ctx.send({
         branding: { serverName: cloud.serverName, logo: cloud.logo, language: cloud.language },
-        license: { ...(await validateLicense(cloud)), keyMasked: mask(cloud.licenseKey), hasKey: Boolean(cloud.licenseKey) },
+        support: {
+            free: true,
+            note: 'Dieses Panel ist frei nutzbar (txAdmin, MIT). Kein Lizenzkey, keine Lizenzprüfung, keine Sperre. CloudCore Support und Updates sind optional.',
+            supportUrl: 'https://cloudcore-systems.de',
+            updateUrl: 'https://github.com/GamingBigD/Cloudpanel-',
+        },
         security: cloud.security,
         economy: economy(), performance: performance(),
         map: { players, note: 'Online-Spieler live; Koordinaten erscheinen, sobald die Resource sie meldet.' },
@@ -144,12 +123,14 @@ export async function cloudcore_settings(ctx: AuthedCtx) {
     if (typeof body.serverName === 'string') cloud.serverName = body.serverName.slice(0, 80);
     if (typeof body.logo === 'string' && body.logo.length < 700_000) cloud.logo = body.logo;
     if (['de','en','fr','es','nl','pl','tr'].includes(body.language)) cloud.language = body.language;
-    if (typeof body.licenseKey === 'string' && body.licenseKey.trim()) cloud.licenseKey = body.licenseKey.trim();
     if (body.security && typeof body.security === 'object') {
         for (const key of Object.keys(defaults.security)) if (typeof body.security[key] === 'boolean') cloud.security[key] = body.security[key];
     }
-    const { legacyCache, ...stored } = cloud; writeJson(cloudFile(), stored);
+    // Alte Lizenzfelder aus früheren Versionen nie wieder speichern/auswerten.
+    const { licenseKey, licenseCache, instanceId, legacyCache, ...stored } = cloud;
+    writeJson(cloudFile(), stored);
     ctx.admin.logAction('CloudCore Einstellungen gespeichert');
     ctx.send({ ok: true, branding: { serverName: cloud.serverName, logo: cloud.logo, language: cloud.language },
-        security: cloud.security, license: { ...(await validateLicense(cloud)), keyMasked: mask(cloud.licenseKey), hasKey: Boolean(cloud.licenseKey) } });
+        security: cloud.security,
+        support: { free: true, note: 'Panel frei nutzbar (MIT) – keine Lizenzprüfung, keine Sperre.' } });
 }

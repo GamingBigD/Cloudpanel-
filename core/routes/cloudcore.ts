@@ -37,7 +37,7 @@ const writeJson = (file: string, data: any) => {
     fs.renameSync(tmp, file);
 };
 const defaults = {
-    serverName: '', logo: '', language: 'de',
+    serverName: '', logo: '', accentColor: '#2563eb', language: 'de',
     security: { loginLock: true, ipWhitelist: false, twoFactorHint: true, auditLog: true },
 };
 function loadCloud() {
@@ -49,6 +49,28 @@ function loadCloud() {
         language: cloud.language || legacy.language || 'de',
         security: { ...defaults.security, ...(cloud.security || {}) },
     };
+}
+const HEX_RE = /^#[0-9a-fA-F]{6}$/;
+export function brandingOf(cloud: any) {
+    return {
+        serverName: cloud.serverName || '',
+        logo: typeof cloud.logo === 'string' && cloud.logo.startsWith('data:image/') ? cloud.logo : '',
+        accentColor: HEX_RE.test(cloud.accentColor || '') ? cloud.accentColor : '#2563eb',
+        language: cloud.language || 'de',
+        copyright: '© CloudCore Systems · basiert auf txAdmin (MIT)',
+    };
+}
+let lastRuntimeBranding = '';
+function syncRuntimeBranding(cloud: any) {
+    // In-Game-Menue (Resource) liest diese Datei aus dem monitor-Ordner.
+    try {
+        const content = JSON.stringify(brandingOf(cloud));
+        if (content === lastRuntimeBranding) return;
+        lastRuntimeBranding = content;
+        const dir = path.join(txEnv.txaPath, '.runtime');
+        fs.mkdirSync(dir, { recursive: true });
+        fs.writeFileSync(path.join(dir, 'cloudcore-branding.json'), content);
+    } catch {}
 }
 function economy() {
     const db = readJson(path.join(dataDir(), 'playersDB.json'), {});
@@ -107,7 +129,7 @@ export async function cloudcore_status(ctx: AuthedCtx) {
     const cloud = loadCloud();
     const players = txCore.fxPlayerlist.getPlayerList();
     ctx.send({
-        branding: { serverName: cloud.serverName, logo: cloud.logo, language: cloud.language },
+        branding: brandingOf(cloud),
         support: {
             free: true,
             note: 'Dieses Panel ist frei nutzbar (txAdmin, MIT). Kein Lizenzkey, keine Lizenzprüfung, keine Sperre. CloudCore Support und Updates sind optional.',
@@ -121,6 +143,12 @@ export async function cloudcore_status(ctx: AuthedCtx) {
         logs: { href: '/server/server-log', archive: archiveList() },
         credits: 'CloudCore Panel · basiert auf txAdmin (MIT) · © CloudCore Systems',
     });
+}
+// Oeffentlich (Login-Seite): nur Name/Logo/Farbe, keine sensiblen Daten.
+export async function cloudcore_branding(ctx: any) {
+    const cloud = loadCloud();
+    syncRuntimeBranding(cloud);
+    ctx.send({ branding: brandingOf(cloud) });
 }
 export async function cloudcore_logs(ctx: AuthedCtx) {
     if (!ctx.admin.testPermission('console.view', 'CloudCoreLogs')) return ctx.send({ error: 'Keine Berechtigung' });
@@ -142,7 +170,8 @@ export async function cloudcore_settings(ctx: AuthedCtx) {
     }
     const body: any = ctx.request.body || {}; const cloud = loadCloud();
     if (typeof body.serverName === 'string') cloud.serverName = body.serverName.slice(0, 80);
-    if (typeof body.logo === 'string' && body.logo.length < 700_000) cloud.logo = body.logo;
+    if (typeof body.logo === 'string' && body.logo.length < 700_000 && (body.logo === '' || body.logo.startsWith('data:image/'))) cloud.logo = body.logo;
+    if (typeof body.accentColor === 'string' && HEX_RE.test(body.accentColor)) cloud.accentColor = body.accentColor.toLowerCase();
     if (['de','en','fr','es','nl','pl','tr'].includes(body.language)) cloud.language = body.language;
     if (body.security && typeof body.security === 'object') {
         for (const key of Object.keys(defaults.security)) if (typeof body.security[key] === 'boolean') cloud.security[key] = body.security[key];
@@ -150,8 +179,9 @@ export async function cloudcore_settings(ctx: AuthedCtx) {
     // Alte Lizenzfelder aus früheren Versionen nie wieder speichern/auswerten.
     const { licenseKey, licenseCache, instanceId, legacyCache, ...stored } = cloud;
     writeJson(cloudFile(), stored);
+    syncRuntimeBranding(cloud);
     ctx.admin.logAction('CloudCore Einstellungen gespeichert');
-    ctx.send({ ok: true, branding: { serverName: cloud.serverName, logo: cloud.logo, language: cloud.language },
+    ctx.send({ ok: true, branding: brandingOf(cloud),
         security: cloud.security,
         support: { free: true, note: 'Panel frei nutzbar (MIT) – keine Lizenzprüfung, keine Sperre.' } });
 }

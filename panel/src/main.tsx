@@ -16,6 +16,7 @@ import { isMobile } from 'is-mobile';
 import { useAtomValue } from 'jotai';
 import { pageTitleWatcher } from './hooks/pages.ts';
 import { getCloudLanguage, initCloudLanguage } from './lib/cloudcoreI18n.ts';
+import { initBranding } from './lib/cloudcoreBranding.ts';
 
 
 //If inside NUI, silence console.* calls to prevent confusion.
@@ -43,6 +44,7 @@ try {
 
 //CloudCore UI language: German by default; changed only in Settings, choice is saved.
 initCloudLanguage();
+initBranding();
 window.txBrowserLocale = getCloudLanguage();
 try {
     const localeOption = Intl.DateTimeFormat(window.txBrowserLocale, { hour: 'numeric' }).resolvedOptions().hour12

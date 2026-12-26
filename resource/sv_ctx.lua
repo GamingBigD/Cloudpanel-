@@ -17,6 +17,7 @@ local ServerCtxObj = {
   txAdminVersion = '',
   alignRight = false,
   announceNotiPos = '', -- top-center, top-right, top-left, bottom-center, bottom-right, bottom-left
+  branding = { serverName = '', logo = '', accentColor = '#2563eb' },
 }
 
 -- local function getRawCustomLocaleData()
@@ -57,6 +58,22 @@ local function getCustomLocaleData()
     ['nui_warning'] = locale['nui_warning'],
     ['nui_menu'] = locale['nui_menu'],
   }
+end
+
+local lastBrandingRaw = nil
+local function loadBranding()
+  -- CloudCore Branding aus Einstellungen (Name/Logo/Farbe), vom Panel geschrieben
+  local raw = LoadResourceFile('monitor', '.runtime/cloudcore-branding.json')
+  if type(raw) ~= 'string' or raw == lastBrandingRaw then return false end
+  lastBrandingRaw = raw
+  local data = json.decode(raw)
+  if type(data) ~= 'table' then return false end
+  ServerCtxObj.branding = {
+    serverName = type(data.serverName) == 'string' and data.serverName or '',
+    logo = type(data.logo) == 'string' and data.logo or '',
+    accentColor = type(data.accentColor) == 'string' and data.accentColor or '#2563eb',
+  }
+  return true
 end
 
 local function syncServerCtx()
@@ -109,6 +126,7 @@ local function syncServerCtx()
     ServerCtxObj.announceNotiPos = 'top-center'
   end
 
+  loadBranding()
   debugPrint('Updated ServerCtx.')
   GlobalState.txAdminServerCtx = ServerCtxObj
 
@@ -136,4 +154,14 @@ CreateThread(function()
   -- sometimes prevents debugPrint lmao
   Wait(0)
   syncServerCtx()
+  -- Branding-Aenderungen aus den Einstellungen ohne Neustart uebernehmen
+  while true do
+    Wait(30000)
+    if loadBranding() then
+      GlobalState.txAdminServerCtx = ServerCtxObj
+      for adminID, _ in pairs(TX_ADMINS) do
+        TriggerClientEvent('txcl:setServerCtx', adminID, ServerCtxObj)
+      end
+    end
+  end
 end)

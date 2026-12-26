@@ -9,6 +9,7 @@ import { useThemedImage } from "@/hooks/theme";
 import { handleExternalLinkClick } from "@/lib/navigation";
 import { AuthError } from "@/pages/auth/errors";
 import DynamicAdvert from "@/components/DynamicAdvert";
+import { useBranding } from "@/lib/cloudcoreBranding";
 
 function AuthContentWrapper({ children }: { children: React.ReactNode }) {
     return (
@@ -21,18 +22,21 @@ function AuthContentWrapper({ children }: { children: React.ReactNode }) {
 
 export default function AuthShell() {
     const customLogoUrl = useThemedImage(window.txConsts.providerLogo);
+    const branding = useBranding();
     return (
         <div className="min-h-screen flex items-center justify-center pattern-dots">
             <div className="w-full min-w-[20rem] xs:max-w-[25rem] my-4 xs:mx-4">
-                {customLogoUrl ? (
+                {(branding.logo || customLogoUrl) ? (
                     <img
-                        className='max-w-36 xs:max-w-56 max-h-16 xs:max-h-24 m-auto'
-                        src={customLogoUrl}
-                        alt={window.txConsts.providerName}
+                        className='max-w-36 xs:max-w-56 max-h-24 xs:max-h-32 m-auto rounded-2xl'
+                        src={branding.logo || customLogoUrl}
+                        alt={branding.serverName || window.txConsts.providerName}
                     />
-                ) : (
-                    <div className="text-center text-4xl font-extrabold tracking-tight text-white">Cloud<span className="text-blue-400">Core</span> <span className="text-xl font-semibold text-blue-200">Panel</span><div className="mt-1 text-xs font-normal text-blue-300">basiert auf txAdmin (MIT)</div></div>
-                )}
+                ) : null}
+                <div className="mt-2 text-center text-4xl font-extrabold tracking-tight text-white">
+                    {branding.serverName || <>Cloud<span style={{ color: branding.accentColor }}>Core</span> <span className="text-xl font-semibold opacity-80">Panel</span></>}
+                    <div className="mt-1 text-[11px] font-normal opacity-70">© CloudCore Systems · basiert auf txAdmin (MIT)</div>
+                </div>
 
                 <Card className="min-h-80 mt-4 xs:mt-8 mb-4 flex items-center justify-center bg-card/40 rounded-none xs:rounded-lg">
                     <Switch>

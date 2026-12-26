@@ -10,26 +10,30 @@ interface TxAdminLogoProps {
   themeName: string;
 }
 
-const TxAdminLogo: React.FC<TxAdminLogoProps> = () => {
+const TxAdminLogo: React.FC<TxAdminLogoProps & { branding?: any }> = ({ branding }) => {
+  const accent = branding?.accentColor || "#38b6ff";
   return (
     <Box my={1} display="flex" flexDirection="column" alignItems="center">
-      <Typography style={{ fontWeight: 900, fontSize: 30, letterSpacing: 1, color: "#fff", textShadow: "0 0 18px rgba(30,155,255,0.95), 0 2px 0 rgba(0,80,180,0.8)" }}>
-        Cloud<span style={{ color: "#38b6ff" }}>Core</span>
+      {branding?.logo ? (
+        <img src={branding.logo} alt="" style={{ width: 64, height: 64, borderRadius: 16, objectFit: "cover", boxShadow: `0 0 18px ${accent}` }} />
+      ) : null}
+      <Typography style={{ fontWeight: 900, fontSize: 30, letterSpacing: 1, color: "#fff", textShadow: `0 0 18px ${accent}, 0 2px 0 rgba(0,0,0,0.6)`, textAlign: "center" }}>
+        {branding?.serverName || <>Cloud<span style={{ color: accent }}>Core</span></>}
       </Typography>
-      <Typography style={{ fontSize: 11, letterSpacing: 3, color: "#9fd8ff", marginTop: -4 }}>
+      <Typography style={{ fontSize: 11, letterSpacing: 3, color: accent, marginTop: -4 }}>
         PANEL · /cloudcore
       </Typography>
     </Box>
   )
 };
 
-const StyledRoot = styled(Box)(({ theme }) => ({
+const StyledRoot = styled(Box, { shouldForwardProp: (p) => p !== 'accent' })<{ accent?: string }>(({ accent = '#38b6ff' }) => ({
   height: "fit-content",
   background: "linear-gradient(165deg, rgba(10,60,130,0.97) 0%, rgba(6,24,46,0.98) 45%, rgba(4,16,34,0.98) 100%)",
   width: 340,
   borderRadius: 20,
-  border: "2px solid rgba(56,182,255,0.95)",
-  boxShadow: "0 0 0 1px rgba(160,225,255,0.35), 0 0 28px rgba(30,155,255,0.75), 0 0 70px rgba(0,110,255,0.45), inset 0 0 24px rgba(30,155,255,0.18)",
+  border: `2px solid ${accent}`,
+  boxShadow: `0 0 0 1px ${accent}59, 0 0 28px ${accent}bf, 0 0 70px ${accent}73, inset 0 0 24px ${accent}2e`,
   display: "flex",
   flexDirection: "column",
   userSelect: "none",
@@ -39,8 +43,8 @@ const StyledRoot = styled(Box)(({ theme }) => ({
     content: '""',
     position: "absolute",
     top: 0, left: 0, right: 0, height: 5,
-    background: "linear-gradient(90deg, transparent, #38b6ff, #bfe9ff, #38b6ff, transparent)",
-    boxShadow: "0 0 16px rgba(56,182,255,0.95)",
+    background: `linear-gradient(90deg, transparent, ${accent}, #ffffff, ${accent}, transparent)`,
+    boxShadow: `0 0 16px ${accent}`,
   },
 }));
 
@@ -58,8 +62,8 @@ export const MenuRootContent: React.FC = React.memo(() => {
   const debouncedCurPage = useDebounce(curPage, 50)
 
   return (
-    <StyledRoot p={2} pb={1}>
-      <TxAdminLogo themeName={theme.name}/>
+    <StyledRoot p={2} pb={1} accent={serverCtx.branding?.accentColor}>
+      <TxAdminLogo themeName={theme.name} branding={serverCtx.branding}/>
       <Typography
         color="textSecondary"
         style={{
@@ -69,7 +73,7 @@ export const MenuRootContent: React.FC = React.memo(() => {
           fontSize: 12,
         }}
       >
-        CloudCore v{serverCtx.txAdminVersion} · basiert auf txAdmin (MIT)
+        © CloudCore Systems · v{serverCtx.txAdminVersion} · txAdmin (MIT)
         {versionPad}
       </Typography>
       <PageTabs />

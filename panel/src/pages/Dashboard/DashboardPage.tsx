@@ -13,11 +13,13 @@ import { ModalTabMessage } from '@/components/modal-tabs';
 import GenericSpinner from '@/components/GenericSpinner';
 import { Link } from 'wouter';
 import { TerminalSquare, Users, Settings, History, Gauge, Cloud } from 'lucide-react';
+import { useBranding } from '@/lib/cloudcoreBranding';
 
 
 function DashboardPageInner() {
     const pageSocket = useRef<ReturnType<typeof getSocket> | null>(null);
     const setDashboardData = useSetDashboardData();
+    const branding = useBranding();
 
     //Runing on mount only
     useEffect(() => {
@@ -43,10 +45,15 @@ function DashboardPageInner() {
 
     return (
         <div className="w-full min-w-0 flex flex-col gap-4">
-            <div className="rounded-3xl bg-gradient-to-br from-blue-600 via-blue-700 to-blue-900 p-5 text-white shadow-xl shadow-blue-900/40">
-                <div className="text-sm text-blue-100">CloudCore Panel</div>
-                <div className="text-2xl font-extrabold">Dein Server. Volle Kontrolle.</div>
-                <div className="mt-1 text-sm text-blue-100">Basiert auf txAdmin (MIT) · CloudCore Systems</div>
+            <div className="rounded-3xl p-5 text-white shadow-xl" style={{ background: `linear-gradient(135deg, ${branding.accentColor}, #020617 130%)` }}>
+                <div className="flex items-center gap-4">
+                    {branding.logo && <img src={branding.logo} alt="Logo" className="h-16 w-16 rounded-2xl object-cover" />}
+                    <div>
+                        <div className="text-sm opacity-90">{branding.serverName || 'CloudCore Panel'}</div>
+                        <div className="text-2xl font-extrabold">Dein Server. Volle Kontrolle.</div>
+                        <div className="mt-1 text-[11px] opacity-75">© CloudCore Systems · basiert auf txAdmin (MIT)</div>
+                    </div>
+                </div>
             </div>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 {[

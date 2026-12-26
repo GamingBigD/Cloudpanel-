@@ -18,6 +18,7 @@ export interface ServerCtx {
   announceNotiPos: string;
   txAdminVersion: string;
   alignRight: boolean;
+  branding?: { serverName: string; logo: string; accentColor: string };
 }
 
 const serverCtx = atom<ServerCtx>({

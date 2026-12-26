@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'wouter';
 import { Activity, Archive, BadgeCheck, Coins, Gauge, ListChecks, MapPin, Search, ShieldCheck, TerminalSquare } from 'lucide-react';
 import { useAuthedFetcher } from '@/hooks/fetch';
+import { applyBranding, fileToLogo } from '@/lib/cloudcoreBranding';
 
 const money = (n:number) => new Intl.NumberFormat('de-DE').format(n || 0) + ' $';
 const Card = ({title, icon:Icon, children}:any) => <section className="rounded-3xl border border-blue-500/30 bg-blue-950/60 p-4 text-white shadow-xl shadow-blue-950/30">
@@ -11,13 +12,13 @@ export default function CloudCorePage() {
   const fetcher = useAuthedFetcher();
   const [data,setData]=useState<any>(null); const [logs,setLogs]=useState<any>({lines:[],errors:[],archive:[]});
   const [q,setQ]=useState(''); const [level,setLevel]=useState('all'); const [msg,setMsg]=useState('');
-  const [form,setForm]=useState<any>({serverName:'',logo:'',security:{}});
-  const load=async()=>{ const d=await fetcher('/cloudcore/status'); setData(d); setForm((f:any)=>({...f,serverName:d.branding.serverName,logo:d.branding.logo,security:d.security})); };
+  const [form,setForm]=useState<any>({serverName:'',logo:'',accentColor:'#2563eb',security:{}});
+  const load=async()=>{ const d=await fetcher('/cloudcore/status'); setData(d); setForm((f:any)=>({...f,serverName:d.branding.serverName,logo:d.branding.logo,accentColor:d.branding.accentColor||'#2563eb',security:d.security})); };
   const loadLogs=async()=>setLogs(await fetcher(`/cloudcore/logs?q=${encodeURIComponent(q)}&level=${level}&limit=300`));
   useEffect(()=>{load().catch(e=>setMsg(String(e.message||e))); loadLogs().catch(()=>{}); const id=setInterval(()=>{ if(!document.hidden) load().catch(()=>{}); },30000); return ()=>clearInterval(id);},[]);
-  const save=async()=>{ const d=await fetcher('/cloudcore/settings',{method:'POST',body:form}); if(d.error)setMsg(d.error); else {setMsg('Gespeichert'); load();} };
+  const save=async()=>{ const d=await fetcher('/cloudcore/settings',{method:'POST',body:form}); if(d.error)setMsg(d.error); else {setMsg('Gespeichert'); if(d.branding)applyBranding(d.branding); load();} };
   const archive=async()=>{ const d=await fetcher('/cloudcore/archive',{method:'POST',body:{}}); setLogs((l:any)=>({...l,archive:d.archive||[]})); setMsg(d.error||'Log-Archiv erstellt'); };
-  const onLogo=(file?:File)=>{ if(!file)return; const r=new FileReader(); r.onload=()=>setForm((f:any)=>({...f,logo:String(r.result)})); r.readAsDataURL(file); };
+  const onLogo=async(file?:File)=>{ if(!file)return; const logo=await fileToLogo(file); setForm((f:any)=>({...f,logo})); };
   const perf=data?.performance?.latest; const eco=data?.economy;
   const spark=useMemo(()=>{ const rows=data?.performance?.history||[]; const max=Math.max(100,...rows.map((r:any)=>Number(r.cpu)||0));
     return rows.slice(-60).map((r:any,i:number)=>`${i*3},${42-(Number(r.cpu)||0)/max*40}`).join(' '); },[data]);
@@ -38,9 +39,13 @@ export default function CloudCorePage() {
           <a className="rounded-xl bg-slate-800 px-3 py-2 font-bold" href={data.support?.updateUrl||'https://github.com/GamingBigD/Cloudpanel-'} target="_blank" rel="noreferrer">Updates ansehen</a>
         </div>
       </Card>
-      <Card title="Logo, Servername & Sicherheit" icon={ShieldCheck}>
+      <Card title="Servername, Logo, Farbe & Sicherheit" icon={ShieldCheck}>
         <input className="w-full rounded-xl bg-slate-950/70 p-3" placeholder="Servername" value={form.serverName} onChange={e=>setForm({...form,serverName:e.target.value})}/>
         <input className="mt-2 w-full text-sm" type="file" accept="image/*" onChange={e=>onLogo(e.target.files?.[0])}/>
+        <label className="mt-3 flex items-center gap-3 text-sm">Panel-Farbe
+          <input type="color" value={form.accentColor} onChange={e=>setForm({...form,accentColor:e.target.value})} className="h-10 w-16 cursor-pointer rounded bg-transparent"/>
+          <span>{form.accentColor}</span></label>
+        <div className="mt-1 text-xs text-blue-200">Name, Logo und Farbe wirken auf Login, Dashboard und In-Game-Menü. © CloudCore Systems bleibt klein sichtbar. Auch in Einstellungen → Allgemein einstellbar.</div>
         <div className="mt-3 grid grid-cols-2 gap-2 text-sm">{Object.entries(form.security||{}).map(([k,v]:any)=>
           <label key={k} className="flex gap-2"><input type="checkbox" checked={!!v} onChange={e=>setForm({...form,security:{...form.security,[k]:e.target.checked}})}/>{k}</label>)}</div>
         <button onClick={save} className="mt-4 w-full rounded-xl bg-blue-500 p-3 font-extrabold hover:bg-blue-400">Speichern</button>

@@ -4,6 +4,7 @@ import { InitializedCtx } from '@modules/WebServer/ctxTypes';
 import { txEnv } from '@core/globalData';
 import consoleFactory from '@lib/console';
 import verifyAdminPassword from '@lib/passwordVerify';
+import { recordAdminLogin } from '@lib/adminActivity';
 import { ApiVerifyPasswordResp, ReactAuthDataType } from '@shared/authApiTypes';
 import { z } from 'zod';
 const console = consoleFactory(modulename);
@@ -71,6 +72,7 @@ export default async function AuthVerifyPassword(ctx: InitializedCtx) {
 
         const authedAdmin = new AuthedAdmin(vaultAdmin, sessData.csrfToken);
         authedAdmin.logAction(`logged in from ${ctx.ip} via password auth`);
+        recordAdminLogin(vaultAdmin.name, 'password');
         txCore.metrics.txRuntime.loginOrigins.count(ctx.txVars.hostType);
         txCore.metrics.txRuntime.loginMethods.count('password');
         return ctx.send<ReactAuthDataType>(authedAdmin.getAuthData());

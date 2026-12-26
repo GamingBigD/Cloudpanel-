@@ -22,6 +22,7 @@ import SettingsPage from "@/pages/Settings/SettingsPage";
 import UnauthorizedPage from "@/pages/UnauthorizedPage";
 import DiagnosticsPage from "@/pages/Diagnostics/DiagnosticsPage";
 import CloudCorePage from "@/pages/CloudCorePage";
+import AdminsPage from "@/pages/AdminsPage";
 import AdvancedPage from "@/pages/AdvancedPage";
 
 
@@ -57,7 +58,8 @@ const allRoutes: RouteType[] = [
     {
         path: '/admins',
         title: 'Admins',
-        Page: <Iframe legacyUrl="adminManager" />
+        permission: 'manage.admins',
+        Page: <AdminsPage />
     },
     {
         path: '/settings',

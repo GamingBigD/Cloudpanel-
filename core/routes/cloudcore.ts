@@ -134,3 +134,112 @@ export async function cloudcore_settings(ctx: AuthedCtx) {
         security: cloud.security,
         support: { free: true, note: 'Panel frei nutzbar (MIT) – keine Lizenzprüfung, keine Sperre.' } });
 }
+
+// ---- CloudCore Admins-Seite ----
+import { readAdminActivity } from '@lib/adminActivity';
+const PERM_DE: Record<string, string> = {
+    'all_permissions': 'Alle Rechte', 'manage.admins': 'Admins verwalten',
+    'settings.view': 'Einstellungen ansehen', 'settings.write': 'Einstellungen ändern',
+    'console.view': 'Konsole ansehen', 'console.write': 'Konsole schreiben',
+    'control.server': 'Server starten/stoppen + Zeitplan', 'announcement': 'Ankündigungen senden',
+    'commands.resources': 'Resources starten/stoppen', 'server.cfg.editor': 'server.cfg bearbeiten',
+    'txadmin.log.view': 'System-Logs ansehen', 'server.log.view': 'Server-Logs ansehen',
+    'players.remove_ids': 'Spieler-IDs entfernen', 'menu.vehicle': 'Fahrzeuge spawnen/reparieren',
+    'menu.clear_area': 'Gebiet zurücksetzen', 'menu.viewids': 'Spieler-IDs im Spiel sehen',
+    'players.direct_message': 'Direktnachricht', 'players.whitelist': 'Allowlist',
+    'players.warn': 'Warnen', 'players.kick': 'Kicken', 'players.ban': 'Bannen',
+    'players.freeze': 'Spieler einfrieren', 'players.heal': 'Heilen',
+    'players.playermode': 'NoClip / God Mode', 'players.spectate': 'Zuschauen',
+    'players.teleport': 'Teleportieren', 'players.troll': 'Troll-Aktionen',
+};
+const MOD_PERMS = ['players.warn','players.kick','players.ban','players.freeze','players.heal','players.direct_message','players.whitelist','players.spectate','menu.viewids'];
+const SUPPORT_PERMS = ['console.view','server.log.view','txadmin.log.view','players.direct_message','players.warn'];
+function roleOf(admin: any): string {
+    if (admin.master) return 'Master';
+    const p: string[] = admin.permissions || [];
+    if (p.includes('all_permissions')) return 'Administrator';
+    const same = (preset: string[]) => p.length === preset.length && preset.every((x) => p.includes(x));
+    if (same(MOD_PERMS)) return 'Moderator';
+    if (same(SUPPORT_PERMS)) return 'Support';
+    return p.length ? 'Individuell' : 'Ohne Rechte';
+}
+function adminLogActivity() {
+    // Aktivität aus dem echten Admin-Log: [HH:MM:SS][Name] Aktion
+    const byName = new Map<string, { count: number; last: string[]; lastLoginTime?: string }>();
+    const dir = txEnv.profileSubPath('logs');
+    let files: string[] = [];
+    try { files = fs.readdirSync(dir).filter((f) => /^admin(_.*)?\.log$/.test(f)).sort().slice(-3); } catch {}
+    for (const f of files) {
+        let lines: string[] = [];
+        try { lines = fs.readFileSync(path.join(dir, f), 'utf8').split(/\r?\n/); } catch { continue; }
+        for (const line of lines.slice(-8000)) {
+            const m = /^\[(\d{2}:\d{2}:\d{2})\]\[([^\]]+)\]\s?(.*)$/.exec(line);
+            if (!m) continue;
+            const [, time, name, actionRaw] = m;
+            if (['SYSTEM','MONITOR','SCHEDULER'].includes(name)) continue;
+            const action = actionRaw.replace(/\b\d{1,3}(?:\.\d{1,3}){3}\b/g, 'IP').slice(0, 160);
+            const e = byName.get(name) || { count: 0, last: [] };
+            e.count++;
+            e.last.push(`${time} · ${action}`);
+            if (e.last.length > 5) e.last.shift();
+            if (/^logged in/.test(action)) e.lastLoginTime = time;
+            byName.set(name, e);
+        }
+    }
+    return byName;
+}
+export async function cloudcore_admins(ctx: AuthedCtx) {
+    if (!ctx.admin.testPermission('manage.admins', 'CloudCoreAdmins')) {
+        return ctx.send({ error: 'Du hast keine Berechtigung für die Admins-Seite.' });
+    }
+    const activity = readAdminActivity();
+    const logAct = adminLogActivity();
+    const raw = txCore.adminStore.getRawAdminsList();
+    const admins = raw.map((admin: any) => {
+        const act = activity[admin.name] || {};
+        const log = logAct.get(admin.name);
+        const cfx = admin.providers?.citizenfx;
+        const discord = admin.providers?.discord;
+        return {
+            name: admin.name, master: !!admin.master, role: roleOf(admin),
+            isSelf: ctx.admin.name.toLowerCase() === String(admin.name).toLowerCase(),
+            permissions: (admin.permissions || []).map((id: string) => ({ id, label: PERM_DE[id] || id })),
+            permissionIds: admin.permissions || [],
+            identifiers: [cfx?.identifier, discord?.identifier].filter(Boolean),
+            cfxId: cfx?.id || '', discordId: discord?.id || '',
+            cfxLinked: !!cfx, discordLinked: !!discord,
+            tempPassword: typeof admin.password_temporary !== 'undefined',
+            // Ehrlich: txAdmin hat kein eigenes TOTP-2FA. Cfx-Login = zweiter Weg über Cfx-Konto.
+            security: {
+                twoFactor: false,
+                label: cfx ? 'Cfx-Login verknüpft' : 'Nur Passwort',
+                hint: cfx
+                    ? 'Login über Cfx.re möglich. Eigenes 2FA (TOTP) bietet txAdmin nicht an.'
+                    : 'Kein Cfx-Konto verknüpft – nur Passwort-Login. Für mehr Sicherheit Cfx-ID eintragen.',
+            },
+            lastLogin: act.lastLogin || null,
+            lastLoginMethod: act.lastMethod || null,
+            lastLoginLogTime: (!act.lastLogin && log?.lastLoginTime) ? log.lastLoginTime : null,
+            loginCount: act.loginCount || 0,
+            activityCount: log?.count || 0,
+            lastActions: (log?.last || []).slice().reverse(),
+            disableEdit: !ctx.admin.isMaster && !!admin.master,
+            disableDelete: !!admin.master || ctx.admin.name.toLowerCase() === String(admin.name).toLowerCase(),
+        };
+    });
+    const allPerms = Object.entries(txCore.adminStore.getPermissionsList()).map(([id, desc]: any) => ({
+        id, label: PERM_DE[id] || desc, dangerous: ['all_permissions','manage.admins','console.write','settings.write'].includes(id),
+        group: (id.startsWith('players.') || id.startsWith('menu.')) ? 'Spieler & Menü' : 'Panel & Server',
+    }));
+    ctx.send({
+        admins, allPerms,
+        presets: { Moderator: MOD_PERMS, Support: SUPPORT_PERMS, Administrator: ['all_permissions'] },
+        stats: {
+            total: admins.length,
+            masters: admins.filter((a: any) => a.master).length,
+            admins: admins.filter((a: any) => a.role === 'Administrator').length,
+            cfxLinked: admins.filter((a: any) => a.cfxLinked).length,
+            tempPasswords: admins.filter((a: any) => a.tempPassword).length,
+        },
+    });
+}

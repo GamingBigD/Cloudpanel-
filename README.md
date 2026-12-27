@@ -108,10 +108,13 @@
   Performance (CPU / RAM / Spieler mit Verlauf) und Whitelist-Link.
 - **In-Game-Menü:** `/cloudcore` und `/cpanel` öffnen das Admin-Menü im Spiel –
   mit kräftig blauem Glow-Rahmen, Karten und CloudCore-Branding, komplett Deutsch.
-- **RAM-optimiert:** keine Source-Map im Live-Build, Polling mit Pause bei verstecktem Tab,
-  JSON-Cache, Logs nur als Tail lesen, begrenzte Console-Buffer und Graphen-Historie.
-  Gemessen auf dem Live-Server: Panel ca. **303 MB → 226 MB** RSS,
-  Server gesamt ca. **1268 MB → 1154 MB**.
+- **Performance-optimiert:** keine Source-Map im Live-Build, Polling mit Pause bei
+  verstecktem Tab und In-Flight-Schutz, JSON-Cache, Logs nur als Tail lesen,
+  begrenzte Console-Buffer und Graphen-Historie, Core-Bundle stärker minifiziert
+  (**6,75 MB → 5,21 MB**), Panel-App-Chunk nur **0,60 MB** (Vendor-Chunk bleibt
+  immutable im Browser-Cache), gehashte Assets mit 1-Jahr-Cache, gzip-9.
+  Gemessen auf dem Live-Server: Panel ca. **304 MB → 217 MB** RSS (frisch nach
+  Neustart), Server gesamt ca. **1338 MB → 1232 MB**, Panel-Antwort ca. 2 ms lokal.
 - **Login:** Benutzername/Passwort oder „Mit Cfx.re anmelden“.
   Bestehende txAdmin-Konten aus `txdata/admins.json` werden übernommen –
   kein neues PIN-Setup nötig, wenn schon ein Master existiert.
@@ -279,10 +282,13 @@ das Panel genauso weiter.
   performance (CPU / RAM / players with history) and whitelist link.
 - **In-game menu:** `/cloudcore` and `/cpanel` open the admin menu in game –
   strong blue glow frame, cards and CloudCore branding, fully German.
-- **RAM-optimized:** no source map in the live build, polling pauses on hidden tabs,
-  JSON cache, logs read as tail only, capped console buffers and graph history.
-  Measured on the live server: panel approx. **303 MB → 226 MB** RSS,
-  server total approx. **1268 MB → 1154 MB**.
+- **Performance-optimized:** no source map in the live build, polling pauses on
+  hidden tabs with in-flight guard, JSON cache, logs read as tail only, capped
+  console buffers and graph history, stronger core minification
+  (**6.75 MB → 5.21 MB**), panel app chunk only **0.60 MB** (vendor chunk stays
+  immutable in the browser cache), hashed assets cached for 1 year, gzip-9.
+  Measured on the live server: panel approx. **304 MB → 217 MB** RSS (fresh after
+  restart), server total approx. **1338 MB → 1232 MB**, panel response ~2 ms locally.
 - **Login:** username/password or "Sign in with Cfx.re".
   Existing txAdmin accounts from `txdata/admins.json` are kept –
   no new PIN setup needed if a master already exists.

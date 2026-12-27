@@ -48,7 +48,7 @@ export default function ServerLogPage() {
 
   const load = useCallback(async (dir = '', ref = 0) => {
     const s = stateRef.current;
-    const params = new URLSearchParams({ q: s.q, level: s.level, types: s.enabled.join(','), limit: '500' });
+    const params = new URLSearchParams({ q: s.q, level: s.level, types: s.enabled.join(','), limit: '300' });
     if (dir && ref) { params.set('dir', dir); params.set('ref', String(ref)); }
     try {
       const d = await fetcher(`/cloudcore/server-log?${params.toString()}`);
@@ -64,7 +64,7 @@ export default function ServerLogPage() {
     const t = setInterval(() => {
       const s = stateRef.current;
       if (!s.paused && !s.history && !document.hidden) load();
-    }, 3000);
+    }, 5000);
     return () => clearInterval(t);
   }, [load]);
   // Suche/Filter ändern -> sofort neu laden (kleine Verzögerung beim Tippen)

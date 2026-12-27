@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Activity, CalendarDays, CloudSun, HeartPulse, Plus, RefreshCw, Trash2, Users } from 'lucide-react';
 import { useAuthedFetcher } from '@/hooks/fetch';
 
@@ -24,7 +24,9 @@ export default function LivePage(){
   const [shift,setShift]=useState({name:'',day:'Montag',from:'18:00',to:'22:00',role:''});
   const [touchedWorld,setTouchedWorld]=useState(false);
 
+  const busy=useRef(false);
   const load=useCallback(async()=>{
+    if(busy.current) return; busy.current=true;
     try{
       const d=await fetcher('/cloudcore/live');
       if(d?.error){ setMsg(d.error); return; }
@@ -32,7 +34,7 @@ export default function LivePage(){
       if(d.world && !touchedWorld){
         setWeather(d.world.weather); setHour(d.world.hour); setMinute(d.world.minute); setFreeze(!!d.world.freezeTime);
       }
-    }catch(e:any){ setMsg(String(e.message||e)); }
+    }catch(e:any){ setMsg(String(e.message||e)); } finally{ busy.current=false; }
   },[touchedWorld]);
 
   useEffect(()=>{

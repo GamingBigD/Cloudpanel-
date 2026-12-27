@@ -69,7 +69,7 @@ type StaticFileCache = CompressionResult & StaticFilePath;
  */
 //Compression helper
 const compressGzip = async (buffer: Buffer) => {
-    return gzip(buffer, { chunkSize: 64 * 1024, level: 4 });
+    return gzip(buffer, { chunkSize: 64 * 1024, level: 9 }); // einmalig beim Start, kleinerer Transfer
 };
 
 
@@ -201,7 +201,7 @@ const preProcessFiles = async (opts: ServeStaticMwOpts) => {
  * MARK: Cache Bootstrap
  */
 const cacheDate = new Date().toUTCString(); //probably fine :P
-let cachedFiles: StaticFileCache[] | undefined;
+let cachedFiles: Map<string, StaticFileCache> | undefined;
 let bootstrapPromise: Promise<void> | null = null;
 let bootstrapLastRun: number | null = null;
 
@@ -220,7 +220,7 @@ const bootstrapCache = async (opts: ServeStaticMwOpts): Promise<void> => {
     bootstrapPromise = (async () => {
         const tsStart = now;
         const { files, memSize } = await preProcessFiles(opts);
-        cachedFiles = files;
+        cachedFiles = new Map(files.map((f) => [f.url, f]));
         const elapsed = Date.now() - tsStart;
         console.verbose.debug(`Cached ${files.length} static files (${bytes(memSize)} in memory) in ${elapsed}ms`);
         opts.onReady();
@@ -256,14 +256,7 @@ const serveStaticMwProd = (opts: ServeStaticMwOpts) => async (ctx: RawKoaCtx, ne
     }
 
     //Check if the file is in the cache
-    let staticFile: StaticFileCache | undefined;
-    for (let i = 0; i < cachedFiles.length; i++) {
-        const currCachedFile = cachedFiles[i];
-        if (currCachedFile.url === ctx.path) {
-            staticFile = currCachedFile;
-            break;
-        }
-    }
+    const staticFile = cachedFiles.get(ctx.path);
     if (!staticFile) return await next();
 
     //Check if the client supports gzip
@@ -280,7 +273,20 @@ const serveStaticMwProd = (opts: ServeStaticMwOpts) => async (ctx: RawKoaCtx, ne
 
     //Set the client caching behavior (kinda conflicts with cacheControlMw)
     //NOTE: The legacy URLs already contain the `txVer` param to bust the cache, so 30 minutes should be fine
-    ctx.set('Cache-Control', `public, max-age=${opts.cacheMaxAge}`);
+    // Gehashte Assets (.v800.) ändern sich nie unter gleichem Namen -> 1 Jahr immutable.
+    // index.html & Co. bleiben kurz gecached, damit Updates sofort ankommen.
+    if (staticFile.url.includes('.v800.')) {
+        ctx.set('Cache-Control', 'public, max-age=31536000, immutable');
+    } else if (ctx.headers['if-modified-since'] === cacheDate) {
+        ctx.status = 304;
+        ctx.body = null;
+        ctx.set('Cache-Control', `public, max-age=${opts.cacheMaxAge}`);
+        ctx.set('Last-Modified', cacheDate);
+        return;
+    } else {
+        ctx.set('Cache-Control', `public, max-age=${opts.cacheMaxAge}`);
+    }
+    ctx.set('Vary', 'Accept-Encoding');
     ctx.set('Last-Modified', cacheDate);
 };
 

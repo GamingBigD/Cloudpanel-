@@ -31,6 +31,9 @@ try {
         target: 'node22',
         format: 'cjs', //typescript builds to esm and esbuild converts it to cjs
         minifyWhitespace: true,
+        minifyIdentifiers: true,
+        minifySyntax: true,
+        keepNames: true, // Fehler-/Klassennamen in Logs lesbar halten
         charset: 'utf8',
         define: { TX_PRERELEASE_EXPIRATION: preReleaseExpiration },
         banner: { js: licenseBanner(undefined, true) },

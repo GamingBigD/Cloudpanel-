@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'wouter';
 import { Users, MemoryStick, Cpu, HardDrive, AlertTriangle, History, LayoutGrid, Check, Server } from 'lucide-react';
 import { useAuthedFetcher } from '@/hooks/fetch';
@@ -22,12 +22,14 @@ export default function MobileWidgets() {
   const [enabled, setEnabled] = useState<string[]>(() => {
     try { const v = JSON.parse(localStorage.getItem('cloudcoreWidgets') || 'null'); return Array.isArray(v) && v.length ? v.filter((x: string) => ALL.includes(x)) : ALL; } catch { return ALL; }
   });
+  const busy = useRef(false);
   const load = useCallback(async () => {
-    try { setData(await fetcher('/cloudcore/widgets')); } catch {}
+    if (busy.current) return; busy.current = true;
+    try { setData(await fetcher('/cloudcore/widgets')); } catch {} finally { busy.current = false; }
   }, []);
   useEffect(() => {
     load();
-    const t = setInterval(() => { if (!document.hidden) load(); }, 15000);
+    const t = setInterval(() => { if (!document.hidden) load(); }, 30000);
     return () => clearInterval(t);
   }, [load]);
   const toggle = (id: string) => {

@@ -20,6 +20,9 @@ const baseConfig = {
         emptyOutDir: true,
         outDir: '../dist/panel',
         minify: true,
+        target: 'es2022',
+        cssMinify: true,
+        chunkSizeWarningLimit: 2500,
         sourcemap: undefined, // placeholder
 
         // generate manifest.json in outDir
@@ -34,6 +37,8 @@ const baseConfig = {
                 entryFileNames: `[name]-[hash].v800.js`,
                 chunkFileNames: `[name]-[hash].v800.js`,
                 assetFileNames: '[name]-[hash].v800.[ext]',
+                // Vendor getrennt: bleibt im Browser-Cache, wenn nur Panel-Code sich ändert
+                manualChunks: (id: string) => id.includes('node_modules') ? 'vendor' : undefined,
             }
         },
     },

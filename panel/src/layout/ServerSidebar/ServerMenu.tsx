@@ -84,9 +84,6 @@ export default function ServerMenu() {
                 <MenuNavLink href="/">
                     <LayoutDashboardIcon className="mr-2 h-4 w-4" />Dashboard
                 </MenuNavLink>
-                <MenuNavLink href="/cloudcore">
-                    <CloudIcon className="mr-2 h-4 w-4" />CloudCore
-                </MenuNavLink>
                 <MenuNavLink href="/live">
                     <CloudIcon className="mr-2 h-4 w-4" />Live: Team & Wetter
                 </MenuNavLink>

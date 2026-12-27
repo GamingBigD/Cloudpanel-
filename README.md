@@ -27,7 +27,6 @@
 ## Deutsch
 
 **Frei nutzbar, keine Lizenzprüfung, keine Sperre** – das Panel läuft ohne Lizenzkey.
-CloudCore Support & Updates sind optional.
 
 ### Features
 
@@ -65,7 +64,6 @@ CloudCore Support & Updates sind optional.
 ## English
 
 **Free to use, no license check, no lock** – the panel runs without a license key.
-CloudCore support & updates are optional.
 
 ### Features
 

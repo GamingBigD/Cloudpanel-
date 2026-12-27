@@ -207,10 +207,7 @@ const dict: Dict = {
     'Tag Priority': { de: 'Tag-Priorität' },
     'OPTIONAL': { de: 'OPTIONAL' },
     'REQUIRED': { de: 'ERFORDERLICH' },
-    // CloudCore page (German source -> other languages)
-    'CloudCore Support & Updates': { en: 'CloudCore Support & Updates', fr: 'Support et mises à jour CloudCore', es: 'Soporte y actualizaciones de CloudCore', nl: 'CloudCore-ondersteuning en updates', pl: 'Wsparcie i aktualizacje CloudCore', tr: 'CloudCore Destek ve Güncellemeler' },
     'Panel frei nutzbar · MIT': { en: 'Panel free to use · MIT', fr: 'Panel libre d’utilisation · MIT', es: 'Panel de uso libre · MIT', nl: 'Panel vrij te gebruiken · MIT', pl: 'Panel do swobodnego użytku · MIT', tr: 'Panel ücretsiz kullanılabilir · MIT' },
-    'CloudCore Support (optional)': { en: 'CloudCore Support (optional)', fr: 'Support CloudCore (optionnel)', es: 'Soporte de CloudCore (opcional)', nl: 'CloudCore-ondersteuning (optioneel)', pl: 'Wsparcie CloudCore (opcjonalnie)', tr: 'CloudCore Destek (isteğe bağlı)' },
     'Updates ansehen': { en: 'View updates', fr: 'Voir les mises à jour', es: 'Ver actualizaciones', nl: 'Updates bekijken', pl: 'Zobacz aktualizacje', tr: 'Güncellemeleri gör' },
     'Wirtschaft': { en: 'Economy', fr: 'Économie', es: 'Economía', nl: 'Economie', pl: 'Ekonomia', tr: 'Ekonomi' },
     'Live-Karte': { en: 'Live map', fr: 'Carte en direct', es: 'Mapa en vivo', nl: 'Live kaart', pl: 'Mapa na żywo', tr: 'Canlı harita' },
@@ -223,7 +220,6 @@ const dict: Dict = {
     'Fehler': { en: 'Errors', fr: 'Erreurs', es: 'Errores', nl: 'Fouten', pl: 'Błędy', tr: 'Hatalar' },
     'Archiv': { en: 'Archive', fr: 'Archive', es: 'Archivo', nl: 'Archief', pl: 'Archiwum', tr: 'Arşiv' },
     'Dein Server': { en: 'Your server', fr: 'Votre serveur', es: 'Tu servidor', nl: 'Jouw server', pl: 'Twój serwer', tr: 'Sunucun' },
-    'CloudCore lädt…': { en: 'CloudCore loading…', fr: 'CloudCore charge…', es: 'CloudCore cargando…', nl: 'CloudCore laden…', pl: 'CloudCore ładuje…', tr: 'CloudCore yükleniyor…' },
 };
 
 // Longer fragments replaced inside sentences (German only, safe phrases).

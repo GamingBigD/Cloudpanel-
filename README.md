@@ -82,7 +82,9 @@
   oben, pro Karte Startzeit und Ordnergröße.
 - **Diagnose-Seite verbessert:** Status-Ampel, RAM-/CPU-/Festplatten-/Netzwerk-Karten
   mit Balken und echten Werten, Fehler & Hinweise und deutsche Tipps –
-  alle bisherigen Diagnose-Abschnitte bleiben darunter vorhanden.
+  alle bisherigen Diagnose-Abschnitte bleiben darunter vorhanden. Netzwerk misst
+  Download/Upload echt über die Kernel-Zähler (Interface + Zustand, keine IP)
+  und aktualisiert sich alle 5 Sekunden.
 - **Discord-Einstellungen verbessert:** Bot-Status-Karte, nummerierte Gruppen
   (Bot-Zugang, Kanal & Test, Status-Nachricht, Rollen & Whitelist),
   Testnachricht über den Bot (kein Webhook nötig), Kanal-Dropdown, deutsche Nachrichten-Vorschau,
@@ -256,7 +258,9 @@ das Panel genauso weiter.
   on top, start time and folder size per card.
 - **Improved diagnostics page:** status traffic light, RAM/CPU/disk/network cards
   with bars and real values, errors & hints and German tips –
-  all previous diagnostics sections remain below.
+  all previous diagnostics sections remain below. Network measures real
+  download/upload via kernel counters (interface + state, no IP)
+  and refreshes every 5 seconds.
 - **Improved Discord settings:** bot status card, numbered groups
   (bot access, channel & test, status message, roles & whitelist),
   bot test message (no webhook needed), channel dropdown, German message preview,

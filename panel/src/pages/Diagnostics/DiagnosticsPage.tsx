@@ -136,7 +136,7 @@ function HealthOverview({ health, loadTime, refreshing, onRefresh, onReport }: {
                     icon={<Network className="h-5 w-5" />}
                     title="Netzwerk"
                     value={`↓ ${fmtRate(health.network.rxBytesPerSecond)} · ↑ ${fmtRate(health.network.txBytesPerSecond)}`}
-                    detail={`${health.network.interfaceName} · ${health.network.state} · gesamt ↓ ${fmt(health.network.rxTotalGb, ' GB')} · ↑ ${fmt(health.network.txTotalGb, ' GB')}`}
+                    detail={`Download / Upload · ${health.network.interfaceName} · ${health.network.state === 'up' ? 'aktiv' : health.network.state === 'down' ? 'getrennt' : health.network.state} · gesamt ↓ ${fmt(health.network.rxTotalGb, ' GB')} · ↑ ${fmt(health.network.txTotalGb, ' GB')}`}
                 />
             </div>
 
@@ -195,7 +195,7 @@ export default function DiagnosticsPage() {
         if (!data) throw new Error('empty_response');
         if ('error' in data) throw new Error(data.error);
         return data;
-    }, { revalidateOnFocus: false });
+    }, { revalidateOnFocus: false, refreshInterval: 5000, refreshWhenHidden: false });
 
 
     if (!swr.data) {

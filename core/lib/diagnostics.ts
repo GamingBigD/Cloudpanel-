@@ -1,5 +1,6 @@
 const modulename = 'WebServer:DiagnosticsFuncs';
 import os from 'node:os';
+import fs from 'node:fs/promises';
 import getOsDistro from '@lib/host/getOsDistro.js';
 import getHostUsage from '@lib/host/getHostUsage';
 import pidUsageTree from '@lib/host/pidUsageTree.js';
@@ -161,6 +162,113 @@ export const getHostData = async (): Promise<HostDataReturnType> => {
 }
 
 
+type NetworkDataType = {
+    interfaceName: string; state: string;
+    rxBytesPerSecond: number | null; txBytesPerSecond: number | null;
+    rxTotalGb: number | null; txTotalGb: number | null;
+};
+type NetSample = { iface: string; rx: number; tx: number; at: number };
+let _lastNetSample: NetSample | null = null;
+
+const readNetCounters = async (): Promise<{ iface: string; rx: number; tx: number; state: string } | null> => {
+    // Standard-Interface aus der Default-Route (keine IP wird gelesen/ausgegeben)
+    let defaultIface: string | null = null;
+    try {
+        const route = await fs.readFile('/proc/net/route', 'utf8');
+        for (const line of route.split('\n').slice(1)) {
+            const cols = line.trim().split(/\s+/);
+            if (cols[1] === '00000000' && cols[0]) { defaultIface = cols[0]; break; }
+        }
+    } catch { /* kein Linux /proc */ }
+
+    const dev = await fs.readFile('/proc/net/dev', 'utf8');
+    const entries: { iface: string; rx: number; tx: number }[] = [];
+    for (const line of dev.split('\n').slice(2)) {
+        const match = line.match(/^\s*([^:]+):\s*(.*)$/);
+        if (!match) continue;
+        const nums = match[2].trim().split(/\s+/).map(Number);
+        if (nums.length < 16 || !Number.isFinite(nums[0]) || !Number.isFinite(nums[8])) continue;
+        entries.push({ iface: match[1].trim(), rx: nums[0], tx: nums[8] });
+    }
+    const nonLoopback = entries.filter((e) => e.iface !== 'lo');
+    const chosen = nonLoopback.find((e) => e.iface === defaultIface)
+        || [...nonLoopback].sort((a, b) => (b.rx + b.tx) - (a.rx + a.tx))[0]
+        || entries[0];
+    if (!chosen) return null;
+
+    let state = 'unbekannt';
+    try {
+        state = (await fs.readFile(`/sys/class/net/${chosen.iface}/operstate`, 'utf8')).trim() || 'unbekannt';
+    } catch { /* Zustand bleibt unbekannt */ }
+    return { ...chosen, state };
+};
+
+/**
+ * Echte Netzwerkwerte: Download/Upload pro Sekunde aus zwei Messungen
+ * der Kernel-Zaehler (/proc/net/dev), Interface + Zustand, keine IPs.
+ * systeminformation lieferte rx_sec/tx_sec beim ersten Aufruf als -1,
+ * darum wurde im Panel nur "–" angezeigt.
+ */
+const getNetworkData = async (gb: (v: number | null | undefined) => number | null): Promise<NetworkDataType> => {
+    const empty: NetworkDataType = {
+        interfaceName: '--', state: 'unbekannt',
+        rxBytesPerSecond: null, txBytesPerSecond: null,
+        rxTotalGb: null, txTotalGb: null,
+    };
+    if (process.platform === 'linux') {
+        let current = await readNetCounters();
+        if (!current) return empty;
+        let rxPerSecond: number | null = null;
+        let txPerSecond: number | null = null;
+        const now = Date.now();
+        const prev = _lastNetSample;
+        if (prev && prev.iface === current.iface && now - prev.at >= 800 && now - prev.at <= 60000
+            && current.rx >= prev.rx && current.tx >= prev.tx) {
+            const seconds = (now - prev.at) / 1000;
+            rxPerSecond = Math.round((current.rx - prev.rx) / seconds);
+            txPerSecond = Math.round((current.tx - prev.tx) / seconds);
+        } else {
+            // Erster Aufruf / zu alt: kurz selbst messen, damit sofort echte Raten da sind
+            const first = current;
+            await new Promise((resolve) => setTimeout(resolve, 600));
+            const second = await readNetCounters();
+            if (second && second.iface === first.iface && second.rx >= first.rx && second.tx >= first.tx) {
+                rxPerSecond = Math.round((second.rx - first.rx) / 0.6);
+                txPerSecond = Math.round((second.tx - first.tx) / 0.6);
+                current = second;
+            }
+        }
+        _lastNetSample = { iface: current.iface, rx: current.rx, tx: current.tx, at: Date.now() };
+        return {
+            interfaceName: current.iface,
+            state: current.state,
+            rxBytesPerSecond: rxPerSecond,
+            txBytesPerSecond: txPerSecond,
+            rxTotalGb: gb(current.rx),
+            txTotalGb: gb(current.tx),
+        };
+    }
+
+    // Fallback fuer Nicht-Linux
+    const stats = await si.networkStats();
+    const preferred = [...stats]
+        .filter((item) => item.iface && item.iface !== 'lo')
+        .sort((a, b) => ((b.rx_bytes || 0) + (b.tx_bytes || 0)) - ((a.rx_bytes || 0) + (a.tx_bytes || 0)))[0]
+        || stats[0];
+    if (!preferred) return empty;
+    return {
+        interfaceName: preferred.iface || '--',
+        state: preferred.operstate || 'unbekannt',
+        rxBytesPerSecond: typeof preferred.rx_sec === 'number' && preferred.rx_sec >= 0
+            ? Math.round(preferred.rx_sec) : null,
+        txBytesPerSecond: typeof preferred.tx_sec === 'number' && preferred.tx_sec >= 0
+            ? Math.round(preferred.tx_sec) : null,
+        rxTotalGb: gb(preferred.rx_bytes),
+        txTotalGb: gb(preferred.tx_bytes),
+    };
+};
+
+
 /**
  * Echte Disk- und Netzwerkwerte fuer die CloudCore-Diagnose-Uebersicht.
  * Keine IP-Adressen: nur Interface-Name, Zustand, Raten und Summen.
@@ -204,23 +312,7 @@ export const getDiskNetworkData = async () => {
     }
 
     try {
-        const stats = await si.networkStats();
-        const preferred = [...stats]
-            .filter((item) => item.iface && item.iface !== 'lo')
-            .sort((a, b) => ((b.rx_bytes || 0) + (b.tx_bytes || 0)) - ((a.rx_bytes || 0) + (a.tx_bytes || 0)))[0]
-            || stats[0];
-        if (preferred) {
-            network = {
-                interfaceName: preferred.iface || '--',
-                state: preferred.operstate || 'unbekannt',
-                rxBytesPerSecond: typeof preferred.rx_sec === 'number' && preferred.rx_sec >= 0
-                    ? Math.round(preferred.rx_sec) : null,
-                txBytesPerSecond: typeof preferred.tx_sec === 'number' && preferred.tx_sec >= 0
-                    ? Math.round(preferred.tx_sec) : null,
-                rxTotalGb: gb(preferred.rx_bytes),
-                txTotalGb: gb(preferred.tx_bytes),
-            };
-        }
+        network = await getNetworkData(gb);
     } catch (error) {
         console.verbose.error('Failed to get network diagnostics.');
         console.verbose.dir(error);

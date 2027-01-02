@@ -191,6 +191,11 @@ export default function UpdatePage() {
                   <span>Neu ist <b>{shortVersion(data.latestVersion || data.currentVersion)}</b></span>
                   {rel?.publishedAt && <span>· {new Date(rel.publishedAt).toLocaleDateString('de-DE')}</span>}
                 </p>
+                {updateAvailable && (
+                  <p className="mt-3 rounded-2xl bg-emerald-500/15 px-4 py-3 text-sm font-semibold text-emerald-100">
+                    Bereit zum Testen: Update hier im Panel ausführen, Changelog wird mit eingefügt, danach FXServer/Panel neu starten.
+                  </p>
+                )}
                 <div className="mt-4 flex flex-wrap gap-2">
                   <span className={`rounded-full border px-3 py-1 text-xs font-extrabold ${categoryMeta.neu.chip}`}>NEU</span>
                   <span className="rounded-full border border-orange-400/60 bg-orange-500/15 px-3 py-1 text-xs font-extrabold text-orange-300">BACKUP</span>

@@ -81,6 +81,7 @@ export default function UpdatePage() {
             <p className="mt-3 flex items-center gap-2 text-sm text-muted-foreground">
               <ShieldCheck className="h-4 w-4 text-green-500" />
               {data.note || 'Frei nutzbar (txAdmin-Fork, MIT). Keine Lizenzprüfung, kein Lizenzkey.'}
+              <br />CloudCore-Version und txAdmin-Basis sind getrennt: Diese Seite zeigt nur CloudCore-Updates. Original-txAdmin nicht darüber installieren, sonst wird CloudCore überschrieben.
             </p>
             {rel?.releaseUrl && (
               <p className="mt-2 text-sm">

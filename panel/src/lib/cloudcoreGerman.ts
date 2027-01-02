@@ -717,7 +717,6 @@ export const germanUi: Record<string, string> = {
     "This player is not registered in the database, so there is no saved ID to delete.": "Dieser Spieler ist nicht in der Datenbank registriert, es gibt keine gespeicherte ID zum Löschen.",
     "This player is permanently banned.": "Dieser Spieler ist dauerhaft gebannt.",
     "This version of FXServer is outdated.": "Diese FXServer-Version ist veraltet.",
-    "This version of txAdmin is outdated.": "Diese txAdmin-Version ist veraltet.",
     "This will not delete any resource files or database": "Dadurch werden keine Resource-Dateien oder Datenbank",
     "This {} has no {}s.": "Dieses {} hat keine {}s.",
     "Tick count:": "Tick-Anzahl:",

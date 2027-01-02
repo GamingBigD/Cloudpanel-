@@ -46,7 +46,10 @@ function announce(message: string, author: string) {
 // Host (systemd/Docker/Hosting-Autostart) ihn mit der neuen Version
 // wieder startet. Ohne Host-Autostart bleibt der Server aus – darauf
 // warnt die UI, dann ist „ohne Neustart“ die richtige Wahl.
-// Exit-Code 1, damit auch Restart=on-failure-Supervisoren neu starten.
+// Spezieller Exit-Code 75 nur für diesen gewollten Neustart.
+// systemd: RestartForceExitStatus=75 (normales Beenden mit 0 startet nicht neu).
+// Docker/Hosting: Restart-Policy muss Exit 75 als Neustart behandeln
+// (z. B. restart: on-failure / unless-stopped), sonst bleibt Server aus.
 function scheduleAutoRestart(version: string, author: string) {
     cancelAutoRestart(false);
     restartVersion = version;
@@ -60,7 +63,7 @@ function scheduleAutoRestart(version: string, author: string) {
         try {
             await txCore.fxRunner.killServer(`CloudCore Panel Update ${version}`, author, true);
         } catch { /* trotzdem beenden, Host startet neu */ }
-        setTimeout(() => process.exit(1), 1500);
+        setTimeout(() => process.exit(75), 1500);
     }, RESTART_COUNTDOWN_SEC * 1000);
     return RESTART_COUNTDOWN_SEC;
 }

@@ -52,6 +52,14 @@
 4. FXServer **ohne** `+exec` starten → Panel auf **Port 40120**
 5. ⚠️ Nach FXServer-Artifact-Update wird `monitor` ersetzt – Backup machen / ZIP erneut einspielen
 
+### Auto-Neustart nach Panel-Update
+
+Nur wenn du im Panel **„Update + automatisch Neustart“** wählst, beendet sich FXServer/Panel mit speziellem **Exit-Code 75**. Normales Beenden (Exit 0) startet nicht neu.
+
+- **systemd:** in der Unit `RestartForceExitStatus=75` eintragen (z. B. zusammen mit `Restart=on-failure`), danach `systemctl daemon-reload`. Achtung: Ein `screen`-Wrapper schluckt den Exit-Code (screen endet mit 0) – dann muss der Wrapper den Code des Servers weitergeben oder FXServer direkt als Hauptprozess laufen.
+- **Docker:** Restart-Policy `on-failure` oder `unless-stopped`, damit Exit 75 neu startet.
+- **Hosting:** Autostart/Restart bei Exit 75 aktivieren, sonst „Update ohne Neustart“ wählen und selber starten.
+
 ### Links
 
 - [Releases / Download](https://github.com/GamingBigD/Cloudpanel-/releases)
@@ -88,6 +96,14 @@
 3. Keep `txdata` (admins/config stay), **no** `ensure monitor` in `server.cfg`
 4. Start FXServer **without** `+exec` → panel on **port 40120**
 5. ⚠️ FXServer artifact updates replace `monitor` – keep a backup / re-apply the ZIP
+
+### Auto-restart after panel update
+
+Only if you choose **update + auto-restart** in the panel does FXServer/panel exit with special **exit code 75**. Normal exit (0) does not restart.
+
+- **systemd:** add `RestartForceExitStatus=75` to the unit (e.g. with `Restart=on-failure`), then `systemctl daemon-reload`. Note: a `screen` wrapper swallows the exit code (screen exits 0) – the wrapper must forward the server exit code, or FXServer must be the main process.
+- **Docker:** restart policy `on-failure` or `unless-stopped` so exit 75 restarts.
+- **Hosting:** enable restart on exit 75, otherwise choose update without restart and start manually.
 
 ### Links
 

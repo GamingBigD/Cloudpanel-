@@ -1,4 +1,4 @@
-# CloudCore Panel v8.0.0-beta.8 🧪
+# CloudCore Panel v8.0.0-beta.9 🧪
 
 🇩🇪 Deutsch unten · 🇬🇧 English below
 
@@ -6,14 +6,18 @@
 
 ## 🇩🇪 Deutsch
 
-Achte öffentliche **Beta** vom **CloudCore Panel** — ein Fork von txAdmin mit kräftigem Blau, App-Karten und komplett deutscher Oberfläche. **Frei nutzbar, keine Lizenzprüfung, kein Lizenzkey, kein Abo, keine Sperre, Beta läuft nie ab** (MIT, txAdmin-Credits bleiben).
+Neunte öffentliche **Beta** vom **CloudCore Panel** — ein Fork von txAdmin mit kräftigem Blau, App-Karten und komplett deutscher Oberfläche. **Frei nutzbar, keine Lizenzprüfung, kein Lizenzkey, kein Abo, keine Sperre, Beta läuft nie ab** (MIT, txAdmin-Credits bleiben).
 
-Basis: txAdmin 8.1.3. CloudCore hat eine eigene Versionsnummer (Beta.8).
+Basis: txAdmin 8.1.3. CloudCore hat eine eigene Versionsnummer (Beta.9).
+
+### 🔄 Neu in Beta.9
+- **Auto-Neustart mit Auswahl**: Beim Update entscheidest du selber: „Update + automatisch Neustart“ oder „Update ohne Neustart“ (später selber neu starten). Sicher für andere Nutzer, nichts startet ungefragt neu.
+- **Spielerwarnung und Countdown**: Sind Spieler online, warnt das Panel vorher. Auto-Neustart läuft mit 30-Sekunden-Countdown, Spieler werden im Spiel gewarnt, Neustart ist im Panel abbrechbar.
+- **Ehrlich zum Host**: Auto-Neustart braucht Host-Autostart (systemd/Docker/Hosting), der den Server wieder startet. Ohne Autostart „ohne Neustart“ wählen und selber starten. Changelog wird beim Update mit eingefügt, nur neuestes Changelog, zuklappbar.
 
 ### 🧪 Neu in Beta.8
-- **Test-Update fürs Panel**: Beta.8 ist als Update von Beta.7 gedacht, damit das Update direkt im Panel getestet werden kann – „Jetzt updaten“, Bestätigung, Backup, Download, SHA256-Prüfung, Installieren, Rollback bei Fehlern, danach Neustart.
-- **Klarer Test-Hinweis auf der Update-Seite**: Wenn ein Update verfügbar ist, steht direkt in der App-Store-Karte „Bereit zum Testen“ mit dem Ablauf und dem Hinweis, dass der Changelog mit eingefügt wird.
-- **Nur neuestes Changelog, zuklappbar**: Weiterhin nur die neueste Version, auf/zu klappbar, keine alten Changelogs. Design wie Vorschau Mischung 1+2, Handy und PC.
+- **Test-Update fürs Panel**: Beta.8 war als Update von Beta.7 gedacht, damit das Update direkt im Panel getestet werden kann.
+- **Klarer Test-Hinweis auf der Update-Seite** und nur neuestes Changelog, zuklappbar.
 
 ### 🛠️ Neu in Beta.7
 - **Neuestes Changelog auf/zu klappbar**: Die Release-Karte lässt sich komplett zu- und wieder aufklappen (Button „Zuklappen/Aufklappen“), nur die neueste Version, keine alten Changelogs.
@@ -90,7 +94,7 @@ Basis: txAdmin 8.1.3. CloudCore hat eine eigene Versionsnummer (Beta.8).
 - Updates direkt im Panel über GitHub-Releases (siehe Beta.2), Download auch direkt als ZIP von GitHub oder über cloudcore-systems.de.
 
 ### 📦 Installation
-1. `cloudcore-panel-v8.0.0-beta.8-monitor.zip` herunterladen und entpacken
+1. `cloudcore-panel-v8.0.0-beta.9-monitor.zip` herunterladen und entpacken
 2. Den `monitor`-Ordner ersetzen: `alpine/opt/cfx-server/citizen/system_resources/monitor`
 3. `txdata` behalten (Admins/Config bleiben), **kein** `ensure monitor` in die `server.cfg`
 4. FXServer **ohne** `+exec` starten → Panel auf **Port 40120**
@@ -105,14 +109,17 @@ Basis: txAdmin 8.1.3. CloudCore hat eine eigene Versionsnummer (Beta.8).
 
 ## 🇬🇧 English
 
-Eighth public **beta** of the **CloudCore Panel** — a txAdmin fork with strong blue design, app cards and a fully German UI (language switch in Settings → General). **Free to use, no license check, no license key, no subscription, no lock, beta never expires** (MIT, txAdmin credits remain).
+Ninth public **beta** of the **CloudCore Panel** — a txAdmin fork with strong blue design, app cards and a fully German UI (language switch in Settings → General). **Free to use, no license check, no license key, no subscription, no lock, beta never expires** (MIT, txAdmin credits remain).
 
-Base: txAdmin 8.1.3. CloudCore has its own version number (Beta.8).
+Base: txAdmin 8.1.3. CloudCore has its own version number (Beta.9).
+
+### 🔄 New in Beta.9
+- **Auto-restart with choice**: You decide: "update + automatic restart" or "update without restart" (restart yourself later). Safe for other users, nothing restarts unasked.
+- **Player warning and countdown**: Online players are warned in the panel and in game, 30-second countdown, cancellable in the panel.
+- **Honest host note**: Auto-restart needs host autostart (systemd/Docker/hosting) to bring the server back. Without it, choose no-restart. Changelog inserted during update, newest only, collapsible.
 
 ### 🧪 New in Beta.8
-- **Test update for the panel**: Beta.8 is meant as an update from Beta.7 so updating directly inside the panel can be tested – confirmation, backup, download, SHA256 check, install, rollback on errors, restart afterwards.
-- **Clear test hint on the update page**: When an update is available, the app-store card shows a ready-to-test note with the flow and that the changelog is inserted.
-- **Only newest changelog, collapsible**: Still newest version only, expandable/collapsible, no old changelogs. Design like proposal mix 1+2, mobile and PC.
+- **Test update** from Beta.7 inside the panel, clear test hint, newest changelog only.
 
 ### 🛠️ New in Beta.7
 - **Newest changelog collapsible**: The release card fully collapses and expands again, newest version only, no old changelogs.
@@ -189,7 +196,7 @@ Base: txAdmin 8.1.3. CloudCore has its own version number (Beta.8).
 - Updates directly in the panel via GitHub releases (see Beta.2), download also as ZIP from GitHub or via cloudcore-systems.de.
 
 ### 📦 Installation
-1. Download and unzip `cloudcore-panel-v8.0.0-beta.8-monitor.zip`
+1. Download and unzip `cloudcore-panel-v8.0.0-beta.9-monitor.zip`
 2. Replace the `monitor` folder: `alpine/opt/cfx-server/citizen/system_resources/monitor`
 3. Keep `txdata` (admins/config stay), **no** `ensure monitor` in `server.cfg`
 4. Start FXServer **without** `+exec` → panel on **port 40120**

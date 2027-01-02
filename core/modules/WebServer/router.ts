@@ -140,6 +140,7 @@ export default () => {
     router.post('/cloudcore/world', apiAuthMw, routes.cloudcore_world);
     router.get('/cloudcore/update/check', apiAuthMw, routes.cloudcore_update_check);
     router.post('/cloudcore/update/apply', apiAuthMw, routes.cloudcore_update_apply);
+    router.post('/cloudcore/update/restart/cancel', apiAuthMw, routes.cloudcore_update_restart_cancel);
 
     //Host routes
     router.get('/host/status', hostAuthMw, routes.host_status);

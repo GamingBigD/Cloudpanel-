@@ -110,6 +110,8 @@ export default function UpdatePage() {
   const [showConfirm, setShowConfirm] = useState(false);
   const [changelogOpen, setChangelogOpen] = useState(true);
   const [resultChangelog, setResultChangelog] = useState<any>(null);
+  const [restartMode, setRestartMode] = useState<'auto' | 'manual'>('manual');
+  const [countdown, setCountdown] = useState<number | null>(null);
 
   const load = useCallback(async (force = false) => {
     setBusy(true);
@@ -130,6 +132,21 @@ export default function UpdatePage() {
     return () => clearInterval(id);
   }, [applying]);
 
+  useEffect(() => {
+    if (countdown === null) return;
+    if (countdown <= 0) { setMsg('Neustart läuft… Panel ist kurz weg und kommt mit der neuen Version zurück (Host-Autostart nötig).'); return; }
+    const id = setTimeout(() => setCountdown((c) => (c === null ? null : c - 1)), 1000);
+    return () => clearTimeout(id);
+  }, [countdown]);
+
+  const cancelRestart = async () => {
+    try {
+      const d = await fetcher('/cloudcore/update/restart/cancel', { method: 'POST', body: {} });
+      setMsg(d?.message || 'Neustart abgebrochen.');
+      if (d?.cancelled) setCountdown(null);
+    } catch (e: any) { setMsg(String(e.message || e)); }
+  };
+
   const apply = async () => {
     // Changelog der neuen Version wird beim Ausführen mit eingefügt/angezeigt.
     setResultChangelog(rel || null);
@@ -137,10 +154,14 @@ export default function UpdatePage() {
     setShowConfirm(false);
     setBusy(true); setApplying(true); setMsg('Update wird im Panel ausgeführt: Backup, Download, SHA-Prüfung, Installieren…');
     try {
-      const d = await fetcher('/cloudcore/update/apply', { method: 'POST', body: { confirm: true } });
+      const d = await fetcher('/cloudcore/update/apply', { method: 'POST', body: { confirm: true, restartMode } });
       setMsg(d?.message || d?.error || 'Fertig.');
       if (d?.changelog) setResultChangelog(d.changelog);
-      if (d?.ok) { setStep(steps.length - 1); setChangelogOpen(true); await load(true); }
+      if (d?.ok) {
+        setStep(steps.length - 1); setChangelogOpen(true);
+        if (d.restartMode === 'auto' && d.restartInSeconds) setCountdown(d.restartInSeconds);
+        await load(true);
+      }
       else setStep(-1);
     } catch (e: any) { setMsg(String(e.message || e)); setStep(-1); }
     finally { setBusy(false); setApplying(false); }
@@ -168,6 +189,12 @@ export default function UpdatePage() {
       </div>
 
       {msg && <div className="rounded-2xl border border-sky-400/30 bg-[#0b2a4d] p-3 text-sm text-sky-100">{msg}</div>}
+      {countdown !== null && countdown > 0 && (
+        <div className="flex flex-col items-start justify-between gap-3 rounded-2xl border border-amber-400/60 bg-amber-500/15 p-4 sm:flex-row sm:items-center">
+          <p className="font-bold text-amber-100">Automatischer Neustart in {countdown} Sekunden – Spieler wurden gewarnt.</p>
+          <button className="rounded-xl bg-red-600 px-4 py-2.5 font-extrabold text-white hover:bg-red-500" onClick={cancelRestart}>Neustart abbrechen</button>
+        </div>
+      )}
       {!data && <div className="rounded-3xl border border-sky-400/25 bg-[#0b2a4d] p-6">Update-Status laden…</div>}
 
       {data && (
@@ -193,7 +220,7 @@ export default function UpdatePage() {
                 </p>
                 {updateAvailable && (
                   <p className="mt-3 rounded-2xl bg-emerald-500/15 px-4 py-3 text-sm font-semibold text-emerald-100">
-                    Bereit zum Testen: Update hier im Panel ausführen, Changelog wird mit eingefügt, danach FXServer/Panel neu starten.
+                    Update hier im Panel ausführen, Changelog wird mit eingefügt. Neustart danach automatisch oder später selber – du entscheidest.
                   </p>
                 )}
                 <div className="mt-4 flex flex-wrap gap-2">
@@ -246,13 +273,28 @@ export default function UpdatePage() {
             {updateAvailable && data.canUpdate && showConfirm && (
               <div className="mt-6 rounded-3xl border border-emerald-400/50 bg-[#082f5f] p-5">
                 <h3 className="text-xl font-extrabold">Update auf {shortVersion(data.latestVersion)} im Panel ausführen?</h3>
-                <p className="mt-1 text-sm text-sky-100/85">Backup, Download von GitHub, SHA256-Prüfung, Installieren und Rollback bei Fehlern laufen direkt hier im Panel. Danach FXServer/Panel neu starten. Config/Admins/txdata bleiben.</p>
+                <p className="mt-1 text-sm text-sky-100/85">Backup, Download von GitHub, SHA256-Prüfung, Installieren und Rollback bei Fehlern laufen direkt hier im Panel. Config/Admins/txdata bleiben.</p>
+                {(data.playerCount ?? 0) > 0 && (
+                  <p className="mt-3 rounded-2xl border border-red-400/60 bg-red-500/15 px-4 py-3 text-sm font-bold text-red-100">
+                    Achtung: {data.playerCount} Spieler online. Beim automatischen Neustart werden sie gewarnt und getrennt.
+                  </p>
+                )}
+                <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                  <button type="button" onClick={() => setRestartMode('auto')} className={`rounded-2xl border p-4 text-left ${restartMode === 'auto' ? 'border-emerald-400 bg-emerald-500/20' : 'border-sky-400/40 bg-[#0d335c]'}`}>
+                    <span className="block font-extrabold">Update + automatisch Neustart</span>
+                    <span className="mt-1 block text-sm text-sky-100/85">30 Sekunden Countdown, Spielerwarnung, im Panel abbrechbar. Nur wählen, wenn dein Host den Server automatisch wieder startet (systemd/Docker/Hosting-Autostart), sonst bleibt er aus.</span>
+                  </button>
+                  <button type="button" onClick={() => setRestartMode('manual')} className={`rounded-2xl border p-4 text-left ${restartMode === 'manual' ? 'border-emerald-400 bg-emerald-500/20' : 'border-sky-400/40 bg-[#0d335c]'}`}>
+                    <span className="block font-extrabold">Update ohne Neustart</span>
+                    <span className="mt-1 block text-sm text-sky-100/85">Sicher für alle: Update installieren, später selber neu starten, wenn es passt. Neue Version wird erst nach Neustart aktiv.</span>
+                  </button>
+                </div>
                 <div className="mt-4 rounded-2xl bg-[#0d335c] p-4">
                   <p className="mb-2 flex items-center gap-2 font-extrabold"><Newspaper className="h-5 w-5 text-sky-400" />Changelog {shortVersion(rel?.version)} wird mit eingefügt</p>
                   <div className="max-h-64 overflow-auto pr-1"><Notes text={newestNotes} /></div>
                 </div>
                 <div className="mt-4 flex flex-col gap-3 sm:flex-row">
-                  <button className="flex-1 rounded-2xl bg-[#22c55e] px-5 py-4 text-lg font-extrabold text-white hover:bg-emerald-400 disabled:opacity-50" disabled={busy} onClick={apply}>Update jetzt ausführen</button>
+                  <button className="flex-1 rounded-2xl bg-[#22c55e] px-5 py-4 text-lg font-extrabold text-white hover:bg-emerald-400 disabled:opacity-50" disabled={busy} onClick={apply}>{restartMode === 'auto' ? 'Update + Auto-Neustart ausführen' : 'Update ohne Neustart ausführen'}</button>
                   <button className="rounded-2xl bg-sky-950/80 px-5 py-4 font-extrabold text-white" disabled={busy} onClick={() => setShowConfirm(false)}>Abbrechen</button>
                 </div>
               </div>

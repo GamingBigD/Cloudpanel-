@@ -20,6 +20,65 @@ const API_URL = `https://api.github.com/repos/${REPO}/releases?per_page=10`; // 
 const UA = 'CloudCore-Panel-UpdateChecker';
 
 let applying = false;
+let restartTimer: ReturnType<typeof setTimeout> | null = null;
+let restartWarnTimer: ReturnType<typeof setTimeout> | null = null;
+let restartAt = 0;
+let restartVersion = '';
+const RESTART_COUNTDOWN_SEC = 30;
+
+const playerCount = () => {
+    try { return txCore.fxPlayerlist.onlineCount || 0; } catch { return 0; }
+};
+
+function announce(message: string, author: string) {
+    try { txCore.fxRunner.sendEvent('announcement', { message, author }); } catch { /* Server evtl. aus */ }
+    try {
+        txCore.fxRunner.sendEvent('scheduledRestart', {
+            secondsRemaining: Math.max(0, Math.round((restartAt - Date.now()) / 1000)),
+            translatedMessage: message,
+        });
+    } catch { /* ignore */ }
+}
+
+// Auto-Neustart nach Update: nur auf ausdrückliche Auswahl des Admins.
+// Countdown ist abbrechbar, Spieler werden gewarnt. Danach wird der
+// FXServer sauber gestoppt und der Panel-Prozess beendet, damit der
+// Host (systemd/Docker/Hosting-Autostart) ihn mit der neuen Version
+// wieder startet. Ohne Host-Autostart bleibt der Server aus – darauf
+// warnt die UI, dann ist „ohne Neustart“ die richtige Wahl.
+// Exit-Code 1, damit auch Restart=on-failure-Supervisoren neu starten.
+function scheduleAutoRestart(version: string, author: string) {
+    cancelAutoRestart(false);
+    restartVersion = version;
+    restartAt = Date.now() + RESTART_COUNTDOWN_SEC * 1000;
+    announce(`CloudCore Panel Update auf ${version} installiert. Server startet in ${RESTART_COUNTDOWN_SEC} Sekunden neu.`, author);
+    restartWarnTimer = setTimeout(() => {
+        announce(`Server startet in 10 Sekunden neu (CloudCore Panel Update ${version}).`, author);
+    }, (RESTART_COUNTDOWN_SEC - 10) * 1000);
+    restartTimer = setTimeout(async () => {
+        restartTimer = null; restartAt = 0;
+        try {
+            await txCore.fxRunner.killServer(`CloudCore Panel Update ${version}`, author, true);
+        } catch { /* trotzdem beenden, Host startet neu */ }
+        setTimeout(() => process.exit(1), 1500);
+    }, RESTART_COUNTDOWN_SEC * 1000);
+    return RESTART_COUNTDOWN_SEC;
+}
+
+function cancelAutoRestart(announceCancel = true, author = 'CloudCore Panel') {
+    const was = !!restartTimer;
+    if (restartTimer) clearTimeout(restartTimer);
+    if (restartWarnTimer) clearTimeout(restartWarnTimer);
+    restartTimer = null; restartWarnTimer = null; restartAt = 0;
+    if (was && announceCancel) announce('Automatischer Neustart nach Panel-Update wurde abgebrochen.', author);
+    return was;
+}
+
+const restartPending = () => restartTimer ? {
+    version: restartVersion,
+    secondsLeft: Math.max(0, Math.round((restartAt - Date.now()) / 1000)),
+} : null;
+
 let cache: { at: number; data: any } | null = null;
 
 const canUpdate = (ctx: AuthedCtx) =>
@@ -176,6 +235,9 @@ export async function cloudcore_update_check(ctx: AuthedCtx) {
             updateAvailable: compareVersions(latest.version, current) > 0,
             canUpdate: canUpdate(ctx),
             applying,
+            playerCount: playerCount(),
+            restartPending: restartPending(),
+            restartCountdownSec: RESTART_COUNTDOWN_SEC,
             release: latest,
             repo: REPO,
             note: 'Frei nutzbar (txAdmin-Fork, MIT). Keine Lizenzprüfung, kein Lizenzkey.',
@@ -209,21 +271,35 @@ export async function cloudcore_update_apply(ctx: AuthedCtx) {
         if (!fs.existsSync(stagedMonitor)) throw new Error('ZIP enthält keinen monitor-Ordner');
         validateStaged(stagedMonitor, latest.version);
         replaceMonitor(stagedMonitor, backupDir, latest.version);
-        ctx.admin.logAction(`CloudCore Panel Update auf ${latest.version} installiert (Backup: ${path.basename(backupDir)})`);
+        const restartMode = ctx.request.body?.restartMode === 'auto' ? 'auto' : 'manual';
+        const restartInSeconds = restartMode === 'auto' ? scheduleAutoRestart(latest.version, ctx.admin.name) : null;
+        ctx.admin.logAction(`CloudCore Panel Update auf ${latest.version} installiert (Backup: ${path.basename(backupDir)}, Neustart: ${restartMode})`);
         ctx.send({
             ok: true,
             fromVersion: current,
             toVersion: latest.version,
             shaChecked: sha.checked,
             backup: backupDir,
-            restartRequired: true,
+            restartRequired: restartMode !== 'auto',
+            restartMode,
+            restartInSeconds,
+            playerCount: playerCount(),
             // Changelog der neuen Version mit zurückgeben, Panel zeigt ihn beim Update an.
             changelog: latest.changelog?.[0] || { version: latest.version, tag: latest.tag, notes: latest.notes, publishedAt: latest.publishedAt, releaseUrl: latest.releaseUrl },
-            message: 'Update installiert. Bitte FXServer/Panel neu starten, damit die neue Version aktiv wird. Config/Admins/txdata blieben unverändert.',
+            message: restartMode === 'auto'
+                ? `Update installiert. Automatischer Neustart in ${restartInSeconds} Sekunden – im Panel abbrechbar. Spieler wurden gewarnt.`
+                : 'Update installiert, ohne Neustart. Bitte FXServer/Panel später selber neu starten, damit die neue Version aktiv wird. Config/Admins/txdata blieben unverändert.',
         });
     } catch (err: any) {
         ctx.send({ ok: false, error: String(err?.message || err), backup: fs.existsSync(backupDir) ? backupDir : null });
     } finally {
         applying = false;
     }
+}
+
+export async function cloudcore_update_restart_cancel(ctx: AuthedCtx) {
+    if (!canUpdate(ctx)) return ctx.send({ ok: false, error: 'Nur Master/Administrator darf den Neustart abbrechen' });
+    const cancelled = cancelAutoRestart(true, ctx.admin.name);
+    if (cancelled) ctx.admin.logAction('Automatischer Neustart nach Panel-Update abgebrochen');
+    ctx.send({ ok: true, cancelled, message: cancelled ? 'Automatischer Neustart abgebrochen. Bitte später selber neu starten.' : 'Kein automatischer Neustart geplant.' });
 }

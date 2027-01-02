@@ -79,3 +79,4 @@ export {
 export { cloudcore_status, cloudcore_branding, cloudcore_logs, cloudcore_archive, cloudcore_settings, cloudcore_admins, cloudcore_resources, cloudcore_discord, cloudcore_discord_test, cloudcore_server_log, cloudcore_server_log_archive, cloudcore_server_log_archive_get, cloudcore_history, cloudcore_widgets, cloudcore_allowlist, cloudcore_setup, cloudcore_deployer } from './cloudcore';
 export { cloudcore_cfg_list, cloudcore_cfg_get, cloudcore_cfg_save } from './cloudcore-cfg';
 export { cloudcore_live, cloudcore_team, cloudcore_world } from './cloudcore-live';
+export { cloudcore_update_check, cloudcore_update_apply } from './cloudcore-update';

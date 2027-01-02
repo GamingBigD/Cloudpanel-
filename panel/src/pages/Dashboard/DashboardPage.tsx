@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import ThreadPerfCard from './ThreadPerfCard';
 import PlayerDropCard from './PlayerDropCard';
 import FullPerfCard from './FullPerfCard';
@@ -15,12 +15,16 @@ import { Link } from 'wouter';
 import { TerminalSquare, Users, Settings, History, Gauge } from 'lucide-react';
 import { useBranding } from '@/lib/cloudcoreBranding';
 import MobileWidgets from './MobileWidgets';
+import { useAuthedFetcher } from '@/hooks/fetch';
 
 
 function DashboardPageInner() {
     const pageSocket = useRef<ReturnType<typeof getSocket> | null>(null);
     const setDashboardData = useSetDashboardData();
     const branding = useBranding();
+    const fetcher = useAuthedFetcher();
+    const [update, setUpdate] = useState<any>(null);
+    useEffect(() => { fetcher('/cloudcore/update/check').then(setUpdate).catch(() => {}); }, []);
 
     //Runing on mount only
     useEffect(() => {
@@ -69,6 +73,11 @@ function DashboardPageInner() {
                 ))}
             </div>
 
+            {update?.updateAvailable && (
+                <Link href="/update" className="rounded-2xl border border-amber-400/50 bg-amber-500/15 p-4 font-semibold text-amber-200">
+                    Update verfügbar: {update.latestVersion} (installiert {update.currentVersion}) – hier updaten
+                </Link>
+            )}
             <MobileWidgets />
             <div className="w-full grid grid-cols-1 sm:grid-cols-3 3xl:grid-cols-8 gap-4">
                 <PlayerDropCard />

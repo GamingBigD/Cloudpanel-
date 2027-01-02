@@ -30,6 +30,7 @@ import ServerLogPage from "@/pages/ServerLogPage";
 import AllowlistPage from "@/pages/AllowlistPage";
 import SetupPage from "@/pages/SetupPage";
 import DeployerPage from "@/pages/DeployerPage";
+import UpdatePage from "@/pages/UpdatePage";
 
 
 type RouteType = {
@@ -98,6 +99,7 @@ const allRoutes: RouteType[] = [
     },
 
     { path: '/live', title: 'CloudCore Live', Page: <LivePage /> },
+    { path: '/update', title: 'Panel-Update', Page: <UpdatePage /> },
     //Server Routes
     {
         path: '/',

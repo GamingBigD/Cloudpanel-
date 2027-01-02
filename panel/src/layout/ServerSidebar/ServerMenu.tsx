@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils';
 import { TxConfigState } from '@shared/enums';
 import { GlobalStatusType } from '@shared/socketioTypes';
 import { useAtomValue } from 'jotai';
-import { BoxIcon, ChevronRightSquareIcon, DnaIcon, EyeIcon, FileEditIcon, HourglassIcon, LayoutDashboardIcon, CloudIcon } from 'lucide-react';
+import { BoxIcon, ChevronRightSquareIcon, DnaIcon, EyeIcon, FileEditIcon, HourglassIcon, LayoutDashboardIcon, CloudIcon, DownloadIcon } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'wouter';
 
@@ -86,6 +86,9 @@ export default function ServerMenu() {
                 </MenuNavLink>
                 <MenuNavLink href="/live">
                     <CloudIcon className="mr-2 h-4 w-4" />Live: Team & Wetter
+                </MenuNavLink>
+                <MenuNavLink href="/update">
+                    <DownloadIcon className="mr-2 h-4 w-4" />Panel-Update
                 </MenuNavLink>
                 <MenuNavLink href="/server/console" disabled={!hasPerm('console.view')}>
                     <ChevronRightSquareIcon className="mr-2 h-4 w-4" />Live Console

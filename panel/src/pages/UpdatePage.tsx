@@ -1,6 +1,32 @@
 import { useCallback, useEffect, useState } from 'react';
-import { CheckCircle2, Download, RefreshCw, ShieldCheck, TriangleAlert } from 'lucide-react';
+import { CheckCircle2, Download, History, RefreshCw, ShieldCheck, TriangleAlert } from 'lucide-react';
 import { useAuthedFetcher } from '@/hooks/fetch';
+
+
+// Sicheres Mini-Markdown: React-Textknoten statt HTML, kein XSS.
+function inline(text: string) {
+  const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\(https:\/\/github\.com\/[^)]+\))/g);
+  return parts.map((part, i) => {
+    if (part.startsWith('**') && part.endsWith('**')) return <b key={i}>{part.slice(2, -2)}</b>;
+    if (part.startsWith('`') && part.endsWith('`')) return <code key={i} className="rounded bg-muted px-1">{part.slice(1, -1)}</code>;
+    const m = part.match(/^\[([^\]]+)\]\((https:\/\/github\.com\/[^)]+)\)$/);
+    if (m) return <a key={i} className="text-primary underline" href={m[2]} target="_blank" rel="noreferrer">{m[1]}</a>;
+    return <span key={i}>{part}</span>;
+  });
+}
+function Notes({ text }: { text: string }) {
+  const lines = String(text || '').split(/\r?\n/);
+  return <div className="space-y-1.5 text-sm text-muted-foreground">{lines.map((line, i) => {
+    const t = line.trim();
+    if (!t || t === '---') return null;
+    if (t.startsWith('### ')) return <h4 key={i} className="pt-3 font-bold text-foreground">{inline(t.slice(4))}</h4>;
+    if (t.startsWith('## ')) return <h3 key={i} className="pt-3 text-base font-bold text-foreground">{inline(t.slice(3))}</h3>;
+    if (t.startsWith('# ')) return <h3 key={i} className="text-base font-bold text-foreground">{inline(t.slice(2))}</h3>;
+    if (/^[-*] /.test(t)) return <p key={i} className="pl-4">• {inline(t.slice(2))}</p>;
+    if (/^\d+\. /.test(t)) return <p key={i} className="pl-4">{inline(t)}</p>;
+    return <p key={i}>{inline(t)}</p>;
+  })}</div>;
+}
 
 // CloudCore Panel Update: Prüfung gegen offizielles GitHub-Repo,
 // Update nur für Master/Administrator, keine Lizenzprüfung (MIT).
@@ -118,12 +144,27 @@ export default function UpdatePage() {
             )}
           </section>
 
-          {rel?.notes && (
-            <section className={card}>
-              <h2 className="mb-2 text-lg font-bold">Release-Notes</h2>
-              <pre className="max-h-96 overflow-auto whitespace-pre-wrap text-sm text-muted-foreground">{rel.notes}</pre>
-            </section>
-          )}
+          <section className={card}>
+            <h2 className="mb-3 flex items-center gap-2 text-lg font-bold"><History className="h-5 w-5 text-primary" />Changelog</h2>
+            <p className="mb-3 text-sm text-muted-foreground">Was sich geändert hat – direkt im Panel, nicht nur auf GitHub. Installiert: <b>{data.currentVersion}</b>{data.latestVersion ? <> · Verfügbar: <b>{data.latestVersion}</b></> : null}</p>
+            <div className="space-y-3">
+              {(rel?.changelog?.length ? rel.changelog : rel ? [rel] : []).map((r: any, idx: number) => (
+                <details key={r.tag || idx} open={idx === 0} className="rounded-xl border bg-muted/30 p-3">
+                  <summary className="cursor-pointer font-bold">
+                    {r.name || r.tag}
+                    <span className="ml-2 text-xs font-normal text-muted-foreground">
+                      {r.version === data.currentVersion ? 'installiert' : r.version === data.latestVersion ? 'verfügbar' : ''}
+                      {r.publishedAt ? ` · ${new Date(r.publishedAt).toLocaleDateString('de-DE')}` : ''}
+                      {r.prerelease ? ' · Beta' : ''}
+                    </span>
+                  </summary>
+                  <div className="mt-3 max-h-[32rem] overflow-auto pr-1"><Notes text={r.notes} /></div>
+                  {r.releaseUrl && <p className="mt-3 text-xs"><a className="text-primary underline" href={r.releaseUrl} target="_blank" rel="noreferrer">Auf GitHub öffnen</a></p>}
+                </details>
+              ))}
+              {!rel && <p className="text-sm text-muted-foreground">Changelog konnte nicht von GitHub geladen werden.</p>}
+            </div>
+          </section>
           <p className="text-xs text-muted-foreground">© CloudCore Systems · basiert auf txAdmin (MIT) · Credits bleiben</p>
         </>
       )}

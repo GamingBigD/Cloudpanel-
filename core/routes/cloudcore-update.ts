@@ -45,6 +45,15 @@ async function latestRelease(force = false) {
     const assets = Array.isArray(rel.assets) ? rel.assets : [];
     const zip = assets.find((a: any) => /-monitor\.zip$/i.test(a.name || ''));
     const sha = assets.find((a: any) => /^SHA256SUMS\.txt$/i.test(a.name || ''));
+    const changelog = list.slice(0, 10).map((r: any) => ({
+        version: String(r.tag_name || '').replace(/^v/, ''),
+        tag: r.tag_name,
+        name: r.name || r.tag_name,
+        prerelease: !!r.prerelease,
+        publishedAt: r.published_at || null,
+        releaseUrl: r.html_url,
+        notes: String(r.body || '').slice(0, 30000),
+    }));
     const data = {
         version: String(rel.tag_name || '').replace(/^v/, ''),
         tag: rel.tag_name,
@@ -52,7 +61,8 @@ async function latestRelease(force = false) {
         prerelease: !!rel.prerelease,
         publishedAt: rel.published_at || null,
         releaseUrl: rel.html_url,
-        notes: String(rel.body || '').slice(0, 8000),
+        notes: String(rel.body || '').slice(0, 30000),
+        changelog,
         zipName: zip?.name || null,
         zipUrl: zip?.browser_download_url || null,
         zipSize: zip?.size || null,

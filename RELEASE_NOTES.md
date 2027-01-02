@@ -1,4 +1,4 @@
-# CloudCore Panel v8.0.0-beta.3 🧪
+# CloudCore Panel v8.0.0-beta.4 🧪
 
 🇩🇪 Deutsch unten · 🇬🇧 English below
 
@@ -6,9 +6,12 @@
 
 ## 🇩🇪 Deutsch
 
-Dritte öffentliche **Beta** vom **CloudCore Panel** — ein Fork von txAdmin mit kräftigem Blau, App-Karten und komplett deutscher Oberfläche. **Frei nutzbar, keine Lizenzprüfung, kein Lizenzkey, kein Abo, keine Sperre, Beta läuft nie ab** (MIT, txAdmin-Credits bleiben).
+Vierte öffentliche **Beta** vom **CloudCore Panel** — ein Fork von txAdmin mit kräftigem Blau, App-Karten und komplett deutscher Oberfläche. **Frei nutzbar, keine Lizenzprüfung, kein Lizenzkey, kein Abo, keine Sperre, Beta läuft nie ab** (MIT, txAdmin-Credits bleiben).
 
-Basis: txAdmin 8.1.3. CloudCore hat eine eigene Versionsnummer (Beta.3).
+Basis: txAdmin 8.1.3. CloudCore hat eine eigene Versionsnummer (Beta.4).
+
+### 📰 Neu in Beta.4
+- **Changelog direkt im Panel**: Die Update-Seite zeigt jetzt aktuelle und verfügbare Version plus Changelog-Verlauf mehrerer GitHub-Releases sauber gerendert im Panel, nicht nur auf GitHub. Handy und PC lesbar, sicher ohne fremdes HTML.
 
 ### 🚫 Neu in Beta.3
 - **Falsches txAdmin-Update-Banner entfernt**: Der Vergleich mit Original-txAdmin zeigte fälschlich „Update auf 8.1.3“ an, obwohl die Fork-Basis schon txAdmin 8.1.3 ist. Banner und Konsolen-Warnung sind weg.
@@ -67,7 +70,7 @@ Basis: txAdmin 8.1.3. CloudCore hat eine eigene Versionsnummer (Beta.3).
 - Updates direkt im Panel über GitHub-Releases (siehe Beta.2), Download auch direkt als ZIP von GitHub oder über cloudcore-systems.de.
 
 ### 📦 Installation
-1. `cloudcore-panel-v8.0.0-beta.3-monitor.zip` herunterladen und entpacken
+1. `cloudcore-panel-v8.0.0-beta.4-monitor.zip` herunterladen und entpacken
 2. Den `monitor`-Ordner ersetzen: `alpine/opt/cfx-server/citizen/system_resources/monitor`
 3. `txdata` behalten (Admins/Config bleiben), **kein** `ensure monitor` in die `server.cfg`
 4. FXServer **ohne** `+exec` starten → Panel auf **Port 40120**
@@ -82,9 +85,12 @@ Basis: txAdmin 8.1.3. CloudCore hat eine eigene Versionsnummer (Beta.3).
 
 ## 🇬🇧 English
 
-Third public **beta** of the **CloudCore Panel** — a txAdmin fork with strong blue design, app cards and a fully German UI (language switch in Settings → General). **Free to use, no license check, no license key, no subscription, no lock, beta never expires** (MIT, txAdmin credits remain).
+Fourth public **beta** of the **CloudCore Panel** — a txAdmin fork with strong blue design, app cards and a fully German UI (language switch in Settings → General). **Free to use, no license check, no license key, no subscription, no lock, beta never expires** (MIT, txAdmin credits remain).
 
-Base: txAdmin 8.1.3. CloudCore has its own version number (Beta.3).
+Base: txAdmin 8.1.3. CloudCore has its own version number (Beta.4).
+
+### 📰 New in Beta.4
+- **Changelog directly in the panel**: The update page now shows current and available version plus a changelog history of several GitHub releases, cleanly rendered in the panel, not only on GitHub. Readable on mobile and PC, safe without foreign HTML.
 
 ### 🚫 New in Beta.3
 - **False txAdmin update banner removed**: Comparing against stock txAdmin falsely reported an "update to 8.1.3", although the fork base already is txAdmin 8.1.3. Banner and console warning are gone.
@@ -143,7 +149,7 @@ Base: txAdmin 8.1.3. CloudCore has its own version number (Beta.3).
 - Updates directly in the panel via GitHub releases (see Beta.2), download also as ZIP from GitHub or via cloudcore-systems.de.
 
 ### 📦 Installation
-1. Download and unzip `cloudcore-panel-v8.0.0-beta.3-monitor.zip`
+1. Download and unzip `cloudcore-panel-v8.0.0-beta.4-monitor.zip`
 2. Replace the `monitor` folder: `alpine/opt/cfx-server/citizen/system_resources/monitor`
 3. Keep `txdata` (admins/config stay), **no** `ensure monitor` in `server.cfg`
 4. Start FXServer **without** `+exec` → panel on **port 40120**

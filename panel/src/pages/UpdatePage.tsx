@@ -173,6 +173,7 @@ export default function UpdatePage() {
   const newestNotes = useMemo(() => latestNotes(rel?.notes || '', rel?.version), [rel]);
   const highlights = useMemo(() => germanBullets(newestNotes, 3), [newestNotes]);
   const updateAvailable = !!data?.updateAvailable;
+  const restartNeeded = !!data?.restartNeeded;
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-5 p-4 pb-24 text-white">
@@ -207,17 +208,23 @@ export default function UpdatePage() {
               </div>
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-bold uppercase tracking-wide text-sky-300">
-                  {updateAvailable ? 'Update verfügbar' : 'Panel ist aktuell'}
+                  {restartNeeded ? 'Neustart nötig' : updateAvailable ? 'Update verfügbar' : 'Panel ist aktuell'}
                 </p>
                 <h2 className="mt-1 text-3xl font-extrabold leading-tight sm:text-4xl">
                   CloudCore Panel {shortVersion(data.latestVersion || data.currentVersion)}
                 </h2>
                 <p className="mt-2 flex flex-wrap items-center gap-2 text-sky-100/85">
-                  <span>Installiert ist <b>{shortVersion(data.currentVersion)}</b></span>
+                  <span>Läuft <b>{shortVersion(data.currentVersion)}</b></span>
+                  {restartNeeded && <span>· Installiert <b>{shortVersion(data.diskVersion)}</b></span>}
                   <ArrowRight className="h-4 w-4" />
                   <span>Neu ist <b>{shortVersion(data.latestVersion || data.currentVersion)}</b></span>
                   {rel?.publishedAt && <span>· {new Date(rel.publishedAt).toLocaleDateString('de-DE')}</span>}
                 </p>
+                {restartNeeded && (
+                  <p className="mt-3 rounded-2xl border border-amber-400/60 bg-amber-500/15 px-4 py-3 text-sm font-bold text-amber-100">
+                    {shortVersion(data.diskVersion)} ist schon installiert, läuft aber noch nicht. Bitte FXServer/Panel neu starten – doppelt installieren geht nicht mehr.
+                  </p>
+                )}
                 {updateAvailable && (
                   <p className="mt-3 rounded-2xl bg-emerald-500/15 px-4 py-3 text-sm font-semibold text-emerald-100">
                     Update hier im Panel ausführen, Changelog wird mit eingefügt. Neustart danach automatisch oder später selber – du entscheidest.
@@ -349,7 +356,7 @@ export default function UpdatePage() {
                 const notes = latestNotes(r.notes, r.version);
                 const bullets = germanBullets(notes, 5);
                 const cats = releaseCategories(notes);
-                const status = r.version === data.currentVersion ? 'installiert' : r.version === data.latestVersion ? 'verfügbar' : '';
+                const status = restartNeeded && r.version === data.diskVersion ? 'installiert, Neustart nötig' : r.version === data.currentVersion ? 'installiert' : r.version === data.latestVersion ? 'verfügbar' : '';
                 return (
                   <article key={key} className="rounded-[28px] border border-sky-400/40 bg-[#123a66] p-5">
                     <button className="flex w-full items-start gap-4 text-left" onClick={() => setChangelogOpen(!isOpen)} aria-expanded={isOpen}>

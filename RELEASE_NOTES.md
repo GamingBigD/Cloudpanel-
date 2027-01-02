@@ -1,4 +1,4 @@
-# CloudCore Panel v8.0.0-beta.9 🧪
+# CloudCore Panel v8.0.0-beta.10 🧪
 
 🇩🇪 Deutsch unten · 🇬🇧 English below
 
@@ -6,9 +6,14 @@
 
 ## 🇩🇪 Deutsch
 
-Neunte öffentliche **Beta** vom **CloudCore Panel** — ein Fork von txAdmin mit kräftigem Blau, App-Karten und komplett deutscher Oberfläche. **Frei nutzbar, keine Lizenzprüfung, kein Lizenzkey, kein Abo, keine Sperre, Beta läuft nie ab** (MIT, txAdmin-Credits bleiben).
+Zehnte öffentliche **Beta** vom **CloudCore Panel** — ein Fork von txAdmin mit kräftigem Blau, App-Karten und komplett deutscher Oberfläche. **Frei nutzbar, keine Lizenzprüfung, kein Lizenzkey, kein Abo, keine Sperre, Beta läuft nie ab** (MIT, txAdmin-Credits bleiben).
 
-Basis: txAdmin 8.1.3. CloudCore hat eine eigene Versionsnummer (Beta.9).
+Basis: txAdmin 8.1.3. CloudCore hat eine eigene Versionsnummer (Beta.10).
+
+### 🔄 Neu in Beta.10
+- **Neustart nötig wird klar angezeigt**: Ist eine neue Version schon installiert, läuft aber noch die alte, zeigt das Panel „Neustart nötig“ mit laufender und installierter Version.
+- **Doppeltes Installieren gesperrt**: Dieselbe Version kann nicht zweimal installiert werden, das Backend prüft die Version auf der Platte.
+- **Auto-Neustart mit Auswahl bleibt**: Update + automatisch Neustart oder ohne Neustart, Spielerwarnung, 30-Sekunden-Countdown, abbrechbar.
 
 ### 🔄 Neu in Beta.9
 - **Auto-Neustart mit Auswahl**: Beim Update entscheidest du selber: „Update + automatisch Neustart“ oder „Update ohne Neustart“ (später selber neu starten). Sicher für andere Nutzer, nichts startet ungefragt neu.
@@ -94,7 +99,7 @@ Basis: txAdmin 8.1.3. CloudCore hat eine eigene Versionsnummer (Beta.9).
 - Updates direkt im Panel über GitHub-Releases (siehe Beta.2), Download auch direkt als ZIP von GitHub oder über cloudcore-systems.de.
 
 ### 📦 Installation
-1. `cloudcore-panel-v8.0.0-beta.9-monitor.zip` herunterladen und entpacken
+1. `cloudcore-panel-v8.0.0-beta.10-monitor.zip` herunterladen und entpacken
 2. Den `monitor`-Ordner ersetzen: `alpine/opt/cfx-server/citizen/system_resources/monitor`
 3. `txdata` behalten (Admins/Config bleiben), **kein** `ensure monitor` in die `server.cfg`
 4. FXServer **ohne** `+exec` starten → Panel auf **Port 40120**
@@ -109,9 +114,14 @@ Basis: txAdmin 8.1.3. CloudCore hat eine eigene Versionsnummer (Beta.9).
 
 ## 🇬🇧 English
 
-Ninth public **beta** of the **CloudCore Panel** — a txAdmin fork with strong blue design, app cards and a fully German UI (language switch in Settings → General). **Free to use, no license check, no license key, no subscription, no lock, beta never expires** (MIT, txAdmin credits remain).
+Tenth public **beta** of the **CloudCore Panel** — a txAdmin fork with strong blue design, app cards and a fully German UI (language switch in Settings → General). **Free to use, no license check, no license key, no subscription, no lock, beta never expires** (MIT, txAdmin credits remain).
 
-Base: txAdmin 8.1.3. CloudCore has its own version number (Beta.9).
+Base: txAdmin 8.1.3. CloudCore has its own version number (Beta.10).
+
+### 🔄 New in Beta.10
+- **Restart needed shown clearly**: If a new version is installed but the old one still runs, the panel shows restart needed with running and installed versions.
+- **Duplicate install blocked**: The same version cannot be installed twice; backend checks the on-disk version.
+- **Auto-restart choice kept**: Update with auto-restart or without, player warning, 30s countdown, cancellable.
 
 ### 🔄 New in Beta.9
 - **Auto-restart with choice**: You decide: "update + automatic restart" or "update without restart" (restart yourself later). Safe for other users, nothing restarts unasked.
@@ -196,7 +206,7 @@ Base: txAdmin 8.1.3. CloudCore has its own version number (Beta.9).
 - Updates directly in the panel via GitHub releases (see Beta.2), download also as ZIP from GitHub or via cloudcore-systems.de.
 
 ### 📦 Installation
-1. Download and unzip `cloudcore-panel-v8.0.0-beta.9-monitor.zip`
+1. Download and unzip `cloudcore-panel-v8.0.0-beta.10-monitor.zip`
 2. Replace the `monitor` folder: `alpine/opt/cfx-server/citizen/system_resources/monitor`
 3. Keep `txdata` (admins/config stay), **no** `ensure monitor` in `server.cfg`
 4. Start FXServer **without** `+exec` → panel on **port 40120**

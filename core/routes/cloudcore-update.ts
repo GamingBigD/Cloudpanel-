@@ -74,6 +74,16 @@ function cancelAutoRestart(announceCancel = true, author = 'CloudCore Panel') {
     return was;
 }
 
+// Version auf der Platte (monitor/fxmanifest.lua). Nach einem Update ohne
+// Neustart ist sie neuer als die laufende Version -> Neustart nötig,
+// und dieselbe Version darf nicht doppelt installiert werden.
+function diskVersion(): string | null {
+    try {
+        const manifest = fs.readFileSync(path.join(txEnv.txaPath, 'fxmanifest.lua'), 'utf8');
+        return manifest.match(/^version '([^']+)'/m)?.[1] || null;
+    } catch { return null; }
+}
+
 const restartPending = () => restartTimer ? {
     version: restartVersion,
     secondsLeft: Math.max(0, Math.round((restartAt - Date.now()) / 1000)),
@@ -228,11 +238,15 @@ export async function cloudcore_update_check(ctx: AuthedCtx) {
     try {
         const latest = await latestRelease(ctx.query.force === '1');
         const current = txEnv.txaVersion;
+        const disk = diskVersion();
+        const restartNeeded = !!disk && compareVersions(disk, current) > 0;
         ctx.send({
             ok: true,
             currentVersion: current,
+            diskVersion: disk,
+            restartNeeded,
             latestVersion: latest.version,
-            updateAvailable: compareVersions(latest.version, current) > 0,
+            updateAvailable: compareVersions(latest.version, disk || current) > 0,
             canUpdate: canUpdate(ctx),
             applying,
             playerCount: playerCount(),
@@ -258,6 +272,10 @@ export async function cloudcore_update_apply(ctx: AuthedCtx) {
     try {
         const latest = await latestRelease(true);
         const current = txEnv.txaVersion;
+        const disk = diskVersion();
+        if (disk && compareVersions(latest.version, disk) <= 0) {
+            return ctx.send({ ok: false, restartNeeded: compareVersions(disk, current) > 0, diskVersion: disk, error: compareVersions(disk, current) > 0 ? `${disk} ist schon installiert – bitte FXServer/Panel neu starten, damit sie aktiv wird. Doppeltes Installieren gesperrt.` : `Kein neueres Update vorhanden (installiert ${disk}, neuestes ${latest.version})` });
+        }
         if (compareVersions(latest.version, current) <= 0) {
             return ctx.send({ ok: false, error: `Kein neueres Update vorhanden (aktuell ${current}, neuestes ${latest.version})` });
         }

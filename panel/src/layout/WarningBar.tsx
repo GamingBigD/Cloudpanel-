@@ -85,7 +85,7 @@ export function InnerWarningBar({ titleIcon, title, description, isImportant, ca
                             asChild
                             className={isImportant ? "text-foreground border-foreground" : 'dark:border-primary-foreground dark:hover:border-primary'}
                         >
-                            <a href="/update">Panel-Update</a>
+                            <a href="/settings#update">Panel-Update</a>
                         </Button>
                     </div>
                 </span>

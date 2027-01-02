@@ -1,4 +1,4 @@
-# CloudCore Panel v8.0.0-beta.11 🧪
+# CloudCore Panel v8.0.0-beta.12 🧪
 
 🇩🇪 Deutsch unten · 🇬🇧 English below
 
@@ -6,9 +6,13 @@
 
 ## 🇩🇪 Deutsch
 
-Elfte öffentliche **Beta** vom **CloudCore Panel** — ein Fork von txAdmin mit kräftigem Blau, App-Karten und komplett deutscher Oberfläche. **Frei nutzbar, keine Lizenzprüfung, kein Lizenzkey, kein Abo, keine Sperre, Beta läuft nie ab** (MIT, txAdmin-Credits bleiben).
+Zwölfte öffentliche **Beta** vom **CloudCore Panel** — ein Fork von txAdmin mit kräftigem Blau, App-Karten und komplett deutscher Oberfläche. **Frei nutzbar, keine Lizenzprüfung, kein Lizenzkey, kein Abo, keine Sperre, Beta läuft nie ab** (MIT, txAdmin-Credits bleiben).
 
-Basis: txAdmin 8.1.3. CloudCore hat eine eigene Versionsnummer (Beta.11).
+Basis: txAdmin 8.1.3. CloudCore hat eine eigene Versionsnummer (Beta.12).
+
+### ⚙️ Neu in Beta.12
+- **Update jetzt als Tab in den Einstellungen**: Update & Changelog ist kein eigener Menüpunkt mehr, sondern ein normaler Tab unter Einstellungen → Update, wie General/FXServer/Discord. Komplette Funktion bleibt: nur neuestes Changelog, zuklappbar, Update im Panel ausführen, Auto-Neustart mit Auswahl, Spielerwarnung und Countdown.
+- **Alte Adresse leitet um**: `/update` geht automatisch zu `/settings#update`. Dashboard-Banner und Warnhinweis zeigen direkt in den Update-Tab. Sidebar-Eintrag Panel-Update entfernt.
 
 ### 🔄 Neu in Beta.11
 - **Auto-Neustart Fix Exit-Code 75**: Gewollter Auto-Neustart endet jetzt mit Code 75 statt sauber/1. systemd mit `RestartForceExitStatus=75` startet dann neu, normales Beenden (0) nicht. Docker/Hosting Restart-Policy on-failure/unless-stopped. UI und README erklären die Einstellung, inkl. screen-Wrapper-Warnung (screen schluckt Exit-Code).
@@ -102,7 +106,7 @@ Basis: txAdmin 8.1.3. CloudCore hat eine eigene Versionsnummer (Beta.11).
 - Updates direkt im Panel über GitHub-Releases (siehe Beta.2), Download auch direkt als ZIP von GitHub oder über cloudcore-systems.de.
 
 ### 📦 Installation
-1. `cloudcore-panel-v8.0.0-beta.11-monitor.zip` herunterladen und entpacken
+1. `cloudcore-panel-v8.0.0-beta.12-monitor.zip` herunterladen und entpacken
 2. Den `monitor`-Ordner ersetzen: `alpine/opt/cfx-server/citizen/system_resources/monitor`
 3. `txdata` behalten (Admins/Config bleiben), **kein** `ensure monitor` in die `server.cfg`
 4. FXServer **ohne** `+exec` starten → Panel auf **Port 40120**
@@ -117,9 +121,13 @@ Basis: txAdmin 8.1.3. CloudCore hat eine eigene Versionsnummer (Beta.11).
 
 ## 🇬🇧 English
 
-Eleventh public **beta** of the **CloudCore Panel** — a txAdmin fork with strong blue design, app cards and a fully German UI (language switch in Settings → General). **Free to use, no license check, no license key, no subscription, no lock, beta never expires** (MIT, txAdmin credits remain).
+Twelfth public **beta** of the **CloudCore Panel** — a txAdmin fork with strong blue design, app cards and a fully German UI (language switch in Settings → General). **Free to use, no license check, no license key, no subscription, no lock, beta never expires** (MIT, txAdmin credits remain).
 
-Base: txAdmin 8.1.3. CloudCore has its own version number (Beta.11).
+Base: txAdmin 8.1.3. CloudCore has its own version number (Beta.12).
+
+### ⚙️ New in Beta.12
+- **Update is now a Settings tab**: Update & changelog moved from its own menu entry to Settings → Update, like General/FXServer/Discord. Full function kept: newest changelog only, collapsible, in-panel update, auto-restart choice, player warning and countdown.
+- **Old URL redirects**: `/update` goes to `/settings#update`; dashboard banner and warning link directly to the tab; sidebar entry removed.
 
 ### 🔄 New in Beta.11
 - **Auto-restart fix exit code 75**: intentional auto-restart exits 75, systemd `RestartForceExitStatus=75` restarts, normal exit 0 does not. Docker/hosting restart policy on-failure/unless-stopped. UI/README explain setup incl. screen wrapper warning.
@@ -212,7 +220,7 @@ Base: txAdmin 8.1.3. CloudCore has its own version number (Beta.11).
 - Updates directly in the panel via GitHub releases (see Beta.2), download also as ZIP from GitHub or via cloudcore-systems.de.
 
 ### 📦 Installation
-1. Download and unzip `cloudcore-panel-v8.0.0-beta.11-monitor.zip`
+1. Download and unzip `cloudcore-panel-v8.0.0-beta.12-monitor.zip`
 2. Replace the `monitor` folder: `alpine/opt/cfx-server/citizen/system_resources/monitor`
 3. Keep `txdata` (admins/config stay), **no** `ensure monitor` in `server.cfg`
 4. Start FXServer **without** `+exec` → panel on **port 40120**

@@ -30,8 +30,13 @@ import ServerLogPage from "@/pages/ServerLogPage";
 import AllowlistPage from "@/pages/AllowlistPage";
 import SetupPage from "@/pages/SetupPage";
 import DeployerPage from "@/pages/DeployerPage";
-import UpdatePage from "@/pages/UpdatePage";
 
+
+// Altes /update leitet in den Update-Tab der Einstellungen um.
+function UpdateRedirect() {
+    useEffect(() => { setLocation('/settings#update'); }, []);
+    return null;
+}
 
 type RouteType = {
     path: string;
@@ -99,7 +104,7 @@ const allRoutes: RouteType[] = [
     },
 
     { path: '/live', title: 'CloudCore Live', Page: <LivePage /> },
-    { path: '/update', title: 'Panel-Update', Page: <UpdatePage /> },
+    { path: '/update', title: 'Panel-Update', Page: <UpdateRedirect /> },
     //Server Routes
     {
         path: '/',

@@ -100,7 +100,7 @@ const steps = ['Backup', 'Download', 'SHA-Prüfung', 'Installieren', 'Neustart']
 // CloudCore Panel Update (Mischung App-Store + Release-Karte, nur neuestes Changelog):
 // Prüfung gegen offizielles GitHub-Repo, Update nur Master/Administrator,
 // keine Lizenzprüfung (MIT), Changelog sicher gerendert.
-export default function UpdatePage() {
+export default function UpdatePage({ embedded = false }: { embedded?: boolean } = {}) {
   const fetcher = useAuthedFetcher();
   const [data, setData] = useState<any>(null);
   const [msg, setMsg] = useState('');
@@ -176,7 +176,7 @@ export default function UpdatePage() {
   const restartNeeded = !!data?.restartNeeded;
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-5 p-4 pb-24 text-white">
+    <div className={embedded ? "w-full space-y-5 text-white" : "mx-auto w-full max-w-6xl space-y-5 p-4 pb-24 text-white"}>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="flex items-center gap-2 text-3xl font-extrabold tracking-tight">

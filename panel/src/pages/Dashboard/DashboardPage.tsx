@@ -74,7 +74,7 @@ function DashboardPageInner() {
             </div>
 
             {update?.updateAvailable && (
-                <Link href="/update" className="rounded-2xl border border-amber-400/50 bg-amber-500/15 p-4 font-semibold text-amber-200">
+                <Link href="/settings#update" className="rounded-2xl border border-amber-400/50 bg-amber-500/15 p-4 font-semibold text-amber-200">
                     CloudCore Panel Update verfügbar: {update.latestVersion} (installiert {update.currentVersion}) – hier updaten
                 </Link>
             )}

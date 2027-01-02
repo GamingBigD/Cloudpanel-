@@ -16,7 +16,7 @@ import { AuthedCtx } from '@modules/WebServer/ctxTypes';
 // nach dem Update muss FXServer/Panel neu gestartet werden (Hinweis in UI).
 
 const REPO = 'GamingBigD/Cloudpanel-';
-const API_URL = `https://api.github.com/repos/${REPO}/releases?per_page=10`;
+const API_URL = `https://api.github.com/repos/${REPO}/releases?per_page=10`; // intern höchste Version finden, ans Panel geht nur das neueste Changelog
 const UA = 'CloudCore-Panel-UpdateChecker';
 
 let applying = false;
@@ -45,15 +45,16 @@ async function latestRelease(force = false) {
     const assets = Array.isArray(rel.assets) ? rel.assets : [];
     const zip = assets.find((a: any) => /-monitor\.zip$/i.test(a.name || ''));
     const sha = assets.find((a: any) => /^SHA256SUMS\.txt$/i.test(a.name || ''));
-    const changelog = list.slice(0, 10).map((r: any) => ({
-        version: String(r.tag_name || '').replace(/^v/, ''),
-        tag: r.tag_name,
-        name: r.name || r.tag_name,
-        prerelease: !!r.prerelease,
-        publishedAt: r.published_at || null,
-        releaseUrl: r.html_url,
-        notes: String(r.body || '').slice(0, 30000),
-    }));
+    // Nur neuestes Changelog ans Panel schicken, kein Verlauf alter Versionen.
+    const changelog = [{
+        version: String(rel.tag_name || '').replace(/^v/, ''),
+        tag: rel.tag_name,
+        name: rel.name || rel.tag_name,
+        prerelease: !!rel.prerelease,
+        publishedAt: rel.published_at || null,
+        releaseUrl: rel.html_url,
+        notes: String(rel.body || '').slice(0, 30000),
+    }];
     const data = {
         version: String(rel.tag_name || '').replace(/^v/, ''),
         tag: rel.tag_name,

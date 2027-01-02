@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  ArrowRight, ArrowUp, Bug, Check, CheckCircle2, ChevronDown, Download, History,
+  ArrowRight, ArrowUp, Bug, Check, CheckCircle2, ChevronDown, Download,
   Loader2, Newspaper, RefreshCw, RotateCcw, ShieldCheck, Sparkles, Wrench,
 } from 'lucide-react';
 import { useAuthedFetcher } from '@/hooks/fetch';
@@ -76,9 +76,28 @@ function shortVersion(v?: string) {
   return m ? `Beta.${m[1]}` : v;
 }
 
+// Nur das neueste Changelog anzeigen: aus den Release Notes nur den
+// Abschnitt der neuesten Version schneiden, alte Beta-Abschnitte raus.
+function latestNotes(notes: string, version?: string) {
+  const text = String(notes || '');
+  const lines = text.split(/\r?\n/);
+  const beta = String(version || '').match(/beta\.(\d+)/i)?.[1];
+  const isHeading = (l: string) => /^###\s+/.test(l.trim());
+  const start = lines.findIndex((l) => isHeading(l) && beta && new RegExp(`Beta\\.${beta}\\b`, 'i').test(l));
+  const firstHeading = lines.findIndex(isHeading);
+  const from = start >= 0 ? start : firstHeading;
+  if (from < 0) return text;
+  let end = lines.length;
+  for (let i = from + 1; i < lines.length; i++) {
+    const t = lines[i].trim();
+    if (isHeading(lines[i]) || /^##\s+/.test(t)) { end = i; break; }
+  }
+  return lines.slice(from, end).join('\n').trim();
+}
+
 const steps = ['Backup', 'Download', 'SHA-Prüfung', 'Installieren', 'Neustart'];
 
-// CloudCore Panel Update (Mischung App-Store + Release-Karten):
+// CloudCore Panel Update (Mischung App-Store + Release-Karte, nur neuestes Changelog):
 // Prüfung gegen offizielles GitHub-Repo, Update nur Master/Administrator,
 // keine Lizenzprüfung (MIT), Changelog sicher gerendert.
 export default function UpdatePage() {
@@ -123,11 +142,10 @@ export default function UpdatePage() {
   };
 
   const rel = data?.release;
-  const changelog: any[] = useMemo(
-    () => (rel?.changelog?.length ? rel.changelog : rel ? [rel] : []),
-    [rel],
-  );
-  const highlights = useMemo(() => germanBullets(rel?.notes || '', 3), [rel]);
+  // Nur neuestes Release, kein Verlauf / keine alten Karten.
+  const changelog: any[] = useMemo(() => (rel ? [rel] : []), [rel]);
+  const newestNotes = useMemo(() => latestNotes(rel?.notes || '', rel?.version), [rel]);
+  const highlights = useMemo(() => germanBullets(newestNotes, 3), [newestNotes]);
   const updateAvailable = !!data?.updateAvailable;
 
   return (
@@ -137,7 +155,7 @@ export default function UpdatePage() {
           <h1 className="flex items-center gap-2 text-3xl font-extrabold tracking-tight">
             <Download className="h-7 w-7 text-sky-400" />Update &amp; Changelog
           </h1>
-          <p className="mt-1 text-sm text-sky-200/70">Wie im App Store: sehen, was neu ist, dann updaten.</p>
+          <p className="mt-1 text-sm text-sky-200/70">Wie im App Store: nur sehen, was in der neuesten Version neu ist, dann updaten.</p>
         </div>
         <button className="flex items-center gap-2 rounded-xl border border-sky-400/40 bg-sky-950/40 px-3 py-2 text-sm font-semibold hover:bg-sky-900/50 disabled:opacity-50" disabled={busy} onClick={() => load(true)}>
           <RefreshCw className={`h-4 w-4 ${busy ? 'animate-spin' : ''}`} />Prüfen
@@ -255,18 +273,19 @@ export default function UpdatePage() {
           {/* Release-Karten */}
           <section id="changelog">
             <h2 className="mb-1 flex items-center gap-2 text-2xl font-extrabold">
-              <History className="h-6 w-6 text-sky-400" />Changelog
+              <Newspaper className="h-6 w-6 text-sky-400" />Neuestes Changelog
             </h2>
-            <p className="mb-4 text-sm text-sky-200/70">Jede Version als eigene Karte. Aufklappen, lesen, updaten.</p>
-            <div className="grid items-start gap-4 lg:grid-cols-2">
+            <p className="mb-4 text-sm text-sky-200/70">Nur die neueste Version – alte Changelogs werden nicht angezeigt.</p>
+            <div className="grid items-start gap-4">
               {changelog.map((r: any, idx: number) => {
                 const key = r.tag || String(idx);
                 const isOpen = open[key] ?? idx === 0;
-                const bullets = germanBullets(r.notes, 5);
-                const cats = releaseCategories(r.notes);
+                const notes = latestNotes(r.notes, r.version);
+                const bullets = germanBullets(notes, 5);
+                const cats = releaseCategories(notes);
                 const status = r.version === data.currentVersion ? 'installiert' : r.version === data.latestVersion ? 'verfügbar' : '';
                 return (
-                  <article key={key} className={`rounded-3xl border bg-[#0d335c] p-5 ${idx === 0 ? 'border-sky-400/50 lg:row-span-2' : 'border-sky-400/25'}`}>
+                  <article key={key} className="rounded-3xl border border-sky-400/50 bg-[#0d335c] p-5">
                     <button className="flex w-full items-start gap-4 text-left" onClick={() => setOpen((o) => ({ ...o, [key]: !isOpen }))}>
                       <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-emerald-500">
                         <ArrowUp className="h-7 w-7 text-white" />
@@ -299,7 +318,7 @@ export default function UpdatePage() {
                     {isOpen && (
                       <div className="mt-4 border-t border-sky-400/20 pt-4">
                         <p className="mb-2 flex items-center gap-2 text-sm font-extrabold"><Newspaper className="h-4 w-4 text-sky-400" />Release Notes</p>
-                        <div className="max-h-[32rem] overflow-auto pr-1"><Notes text={r.notes} /></div>
+                        <div className="max-h-[32rem] overflow-auto pr-1"><Notes text={notes} /></div>
                         {r.releaseUrl && <p className="mt-3 text-xs"><a className="text-sky-300 underline" href={r.releaseUrl} target="_blank" rel="noreferrer">Auf GitHub öffnen</a></p>}
                       </div>
                     )}

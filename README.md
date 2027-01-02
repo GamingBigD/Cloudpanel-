@@ -62,11 +62,25 @@ Nur wenn du im Panel **„Update + automatisch Neustart“** wählst, beendet si
 
 ### Keine 502-Seite beim Neustart (nginx)
 
-Läuft das Panel hinter einer Domain mit nginx, zeigt nginx beim Neustart sonst kurz **502 Bad Gateway**. Dafür liegt eine fertige Neustart-Seite bei – sie lädt automatisch neu, sobald das Panel wieder da ist:
+Läuft das Panel hinter einer Domain mit nginx, zeigt nginx beim Neustart sonst kurz **502 Bad Gateway**. Dafür liegt eine fertige Neustart-Seite bei – sie lädt automatisch neu, sobald das Panel wieder da ist.
+
+**Linux – automatisch mit Install-Script (empfohlen):**
+
+```bash
+sudo bash monitor/docs/nginx/install-restart-page.sh --domain panel.example.de
+```
+
+Domain anpassen (Pfad ab dem FXServer-Ordner mit `monitor/` darin). Das Script fragt sonst nach der Domain, findet die nginx-Site selbst, macht ein **Backup**, kopiert die Seite, trägt das Snippet in den HTTPS-`server { }`-Block ein, testet mit `nginx -t`, lädt nginx neu und macht bei Fehlern ein **Rollback**. Mehrfach ausführen ist ok (idempotent). Erst nur ansehen: `--dry-run` anhängen. Der Befehl steht auch im Panel unter Einstellungen → Update mit Kopieren-Button.
+
+**Von Hand (Alternative):**
 
 1. `docs/nginx/cloudcore-panel-restart.html` nach `/var/www/cloudcore-panel/` kopieren (Ordner ggf. anlegen)
 2. Inhalt von `docs/nginx/cloudcore-panel-restart.nginx.conf` in den HTTPS-`server { }`-Block der Panel-Domain einfügen (`error_page 502 503 504 …`)
 3. `nginx -t && systemctl reload nginx`
+
+**Windows:** Kein nginx nötig – Panel direkt über Port 40120 öffnen, der Browser wartet beim Neustart einfach. Mit Reverse-Proxy (IIS/Apache) `cloudcore-panel-restart.html` als Fehlerseite für 502/503/504 eintragen.
+
+**Docker:** Restart-Policy `on-failure`/`unless-stopped` (Exit-Code 75). Läuft nginx als eigener Container davor, Script dort ausführen oder Snippet + HTML aus `docs/nginx/` ins nginx-Volume kopieren und `error_page 502 503 504` setzen.
 
 Komplettes Beispiel: `docs/nginx/cloudcore-panel.example.nginx.conf`. Die Dateien liegen auch in der Release-ZIP unter `monitor/docs/nginx/`. Direkt über Port 40120 (ohne nginx) gibt es keine 502-Seite, der Browser wartet einfach.
 
@@ -117,11 +131,25 @@ Only if you choose **update + auto-restart** in the panel does FXServer/panel ex
 
 ### No 502 page during restart (nginx)
 
-If the panel runs behind a domain with nginx, nginx otherwise shows a short **502 Bad Gateway** during restart. A ready-made restart page is included – it auto-reloads as soon as the panel is back:
+If the panel runs behind a domain with nginx, nginx otherwise shows a short **502 Bad Gateway** during restart. A ready-made restart page is included – it auto-reloads as soon as the panel is back.
+
+**Linux – automatic install script (recommended):**
+
+```bash
+sudo bash monitor/docs/nginx/install-restart-page.sh --domain panel.example.de
+```
+
+Use your domain (path from the FXServer folder containing `monitor/`). The script asks for the domain if omitted, finds the nginx site itself, makes a **backup**, copies the page, inserts the snippet into the HTTPS `server { }` block, tests with `nginx -t`, reloads nginx and **rolls back** on errors. Safe to run multiple times (idempotent). Preview only: append `--dry-run`. The command is also in the panel under Settings → Update with a copy button.
+
+**Manual (alternative):**
 
 1. Copy `docs/nginx/cloudcore-panel-restart.html` to `/var/www/cloudcore-panel/` (create the folder if needed)
 2. Put the contents of `docs/nginx/cloudcore-panel-restart.nginx.conf` into the HTTPS `server { }` block of your panel domain (`error_page 502 503 504 …`)
 3. `nginx -t && systemctl reload nginx`
+
+**Windows:** no nginx needed – open the panel directly on port 40120, the browser simply waits during restart. With a reverse proxy (IIS/Apache), register `cloudcore-panel-restart.html` as the error page for 502/503/504.
+
+**Docker:** restart policy `on-failure`/`unless-stopped` (exit code 75). If nginx runs as its own container in front, run the script there or copy snippet + HTML from `docs/nginx/` into the nginx volume and set `error_page 502 503 504`.
 
 Full example: `docs/nginx/cloudcore-panel.example.nginx.conf`. The files are also in the release ZIP under `monitor/docs/nginx/`. Directly via port 40120 (no nginx) there is no 502 page, the browser simply waits.
 

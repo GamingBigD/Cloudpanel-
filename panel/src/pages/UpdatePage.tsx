@@ -112,6 +112,13 @@ export default function UpdatePage({ embedded = false }: { embedded?: boolean } 
   const [resultChangelog, setResultChangelog] = useState<any>(null);
   const [restartMode, setRestartMode] = useState<'auto' | 'manual'>('manual');
   const [countdown, setCountdown] = useState<number | null>(null);
+  const [copied, setCopied] = useState(false);
+
+  const installCmd = 'sudo bash monitor/docs/nginx/install-restart-page.sh --domain panel.example.de';
+  const copyInstallCmd = async () => {
+    try { await navigator.clipboard.writeText(installCmd); setCopied(true); setTimeout(() => setCopied(false), 2500); }
+    catch { setMsg(`Befehl bitte von Hand kopieren: ${installCmd}`); }
+  };
 
   const load = useCallback(async (force = false) => {
     setBusy(true);
@@ -416,6 +423,26 @@ export default function UpdatePage({ embedded = false }: { embedded?: boolean } 
                 <li key={s} className="rounded-2xl bg-sky-950/40 p-3"><b className="text-sky-300">{i + 1}.</b> {s}</li>
               ))}
             </ol>
+          </section>
+          <section className="rounded-[28px] border border-sky-400/30 bg-[#123a66] p-5">
+            <h2 className="mb-2 flex items-center gap-2 text-lg font-extrabold"><ShieldCheck className="h-5 w-5 text-emerald-300" />Keine 502-Seite beim Neustart</h2>
+            <p className="text-sm leading-6 text-sky-100/85">Läuft das Panel hinter einer Domain mit nginx, zeigt nginx beim Neustart sonst kurz „502 Bad Gateway“. Das Install-Script richtet eine Warteseite mit Auto-Reload ein – mit Backup, nginx-Test und Rollback bei Fehlern.</p>
+            <p className="mt-3 text-sm font-bold text-white">Linux (nginx):</p>
+            <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+              <code className="flex-1 overflow-x-auto rounded-2xl bg-sky-950/70 px-4 py-3 text-sm text-sky-100">{installCmd}</code>
+              <button className="shrink-0 rounded-2xl bg-sky-500 px-5 py-3 font-extrabold text-white hover:bg-sky-400" onClick={copyInstallCmd}>{copied ? 'Kopiert ✓' : 'Befehl kopieren'}</button>
+            </div>
+            <p className="mt-2 text-xs leading-5 text-sky-200/70">Domain anpassen. Pfad gilt ab dem FXServer-Ordner mit <code>monitor/</code> darin, sonst vollen Pfad zum Script nehmen. Erst nur ansehen geht mit <code>--dry-run</code> dahinter. Anleitung: README / <code>docs/nginx/</code> in der ZIP.</p>
+            <div className="mt-4 grid gap-3 text-sm leading-6 text-sky-100/85 sm:grid-cols-2">
+              <div className="rounded-2xl bg-sky-950/40 p-4">
+                <p className="font-bold text-white">Windows</p>
+                <p>Kein nginx nötig: Panel direkt über Port 40120 öffnen, der Browser wartet beim Neustart einfach. Mit Reverse-Proxy (z. B. IIS/Apache) die Seite <code>cloudcore-panel-restart.html</code> als Fehlerseite für 502/503/504 eintragen.</p>
+              </div>
+              <div className="rounded-2xl bg-sky-950/40 p-4">
+                <p className="font-bold text-white">Docker</p>
+                <p>Restart-Policy <code>on-failure</code> oder <code>unless-stopped</code> setzen (Exit-Code 75). Läuft nginx als eigener Container davor, Script dort ausführen oder Snippet + HTML aus <code>docs/nginx/</code> ins nginx-Volume kopieren und <code>error_page 502 503 504</code> setzen.</p>
+              </div>
+            </div>
           </section>
           <p className="text-xs text-sky-200/60">© CloudCore Systems · basiert auf txAdmin (MIT) · Credits bleiben</p>
         </>

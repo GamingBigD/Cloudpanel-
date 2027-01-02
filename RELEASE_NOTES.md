@@ -1,4 +1,4 @@
-# CloudCore Panel v8.0.0-beta.13 🧪
+# CloudCore Panel v8.0.0-beta.14 🧪
 
 🇩🇪 Deutsch unten · 🇬🇧 English below
 
@@ -6,9 +6,14 @@
 
 ## 🇩🇪 Deutsch
 
-Dreizehnte öffentliche **Beta** vom **CloudCore Panel** — ein Fork von txAdmin mit kräftigem Blau, App-Karten und komplett deutscher Oberfläche. **Frei nutzbar, keine Lizenzprüfung, kein Lizenzkey, kein Abo, keine Sperre, Beta läuft nie ab** (MIT, txAdmin-Credits bleiben).
+Vierzehnte öffentliche **Beta** vom **CloudCore Panel** — ein Fork von txAdmin mit kräftigem Blau, App-Karten und komplett deutscher Oberfläche. **Frei nutzbar, keine Lizenzprüfung, kein Lizenzkey, kein Abo, keine Sperre, Beta läuft nie ab** (MIT, txAdmin-Credits bleiben).
 
-Basis: txAdmin 8.1.3. CloudCore hat eine eigene Versionsnummer (Beta.13).
+Basis: txAdmin 8.1.3. CloudCore hat eine eigene Versionsnummer (Beta.14).
+
+### 🛠️ Neu in Beta.14
+- **Install-Script gegen 502 (Linux)**: `docs/nginx/install-restart-page.sh` richtet die nginx-Neustart-Seite automatisch ein – Domain angeben oder abfragen lassen, nginx-Site wird gefunden, Backup, Seite kopieren, Snippet in den HTTPS-`server { }`-Block, `nginx -t`, Reload und Rollback bei Fehlern. Mehrfach ausführen ok (idempotent), `--dry-run` zeigt erst nur den Plan.
+- **Hilfe direkt im Panel**: Einstellungen → Update hat jetzt den Abschnitt „Keine 502-Seite beim Neustart“ mit Install-Befehl und Kopieren-Button, dazu kurze Anleitung für Windows und Docker.
+- **README erweitert**: Install-Script als empfohlener Weg (Deutsch/Englisch), Hand-Anleitung bleibt als Alternative, Windows-/Docker-Hinweise dazu.
 
 ### 🔄 Neu in Beta.13
 - **Keine 502-Seite beim Neustart (für alle Nutzer)**: Fertige nginx-Neustart-Seite liegt bei (`docs/nginx/cloudcore-panel-restart.html`, auch in der ZIP unter `monitor/docs/nginx/`). Mit `error_page 502 503 504` sehen Nutzer beim Update/Neustart eine schöne Warteseite, die automatisch neu lädt, sobald das Panel wieder da ist – statt rohem „502 Bad Gateway“.
@@ -111,7 +116,7 @@ Basis: txAdmin 8.1.3. CloudCore hat eine eigene Versionsnummer (Beta.13).
 - Updates direkt im Panel über GitHub-Releases (siehe Beta.2), Download auch direkt als ZIP von GitHub oder über cloudcore-systems.de.
 
 ### 📦 Installation
-1. `cloudcore-panel-v8.0.0-beta.13-monitor.zip` herunterladen und entpacken
+1. `cloudcore-panel-v8.0.0-beta.14-monitor.zip` herunterladen und entpacken
 2. Den `monitor`-Ordner ersetzen: `alpine/opt/cfx-server/citizen/system_resources/monitor`
 3. `txdata` behalten (Admins/Config bleiben), **kein** `ensure monitor` in die `server.cfg`
 4. FXServer **ohne** `+exec` starten → Panel auf **Port 40120**
@@ -126,9 +131,14 @@ Basis: txAdmin 8.1.3. CloudCore hat eine eigene Versionsnummer (Beta.13).
 
 ## 🇬🇧 English
 
-Thirteenth public **beta** of the **CloudCore Panel** — a txAdmin fork with strong blue design, app cards and a fully German UI (language switch in Settings → General). **Free to use, no license check, no license key, no subscription, no lock, beta never expires** (MIT, txAdmin credits remain).
+Fourteenth public **beta** of the **CloudCore Panel** — a txAdmin fork with strong blue design, app cards and a fully German UI (language switch in Settings → General). **Free to use, no license check, no license key, no subscription, no lock, beta never expires** (MIT, txAdmin credits remain).
 
-Base: txAdmin 8.1.3. CloudCore has its own version number (Beta.13).
+Base: txAdmin 8.1.3. CloudCore has its own version number (Beta.14).
+
+### 🛠️ New in Beta.14
+- **Anti-502 install script (Linux)**: `docs/nginx/install-restart-page.sh` sets up the nginx restart page automatically – pass or enter your domain, the nginx site is found, backup, copy page, insert snippet into the HTTPS `server { }` block, `nginx -t`, reload and rollback on errors. Safe to re-run (idempotent), `--dry-run` previews the plan.
+- **Help inside the panel**: Settings → Update now has a “No 502 page during restart” section with the install command and copy button, plus short Windows and Docker guidance.
+- **README extended**: install script as the recommended path (German/English), manual steps kept as alternative, Windows/Docker notes added.
 
 ### 🔄 New in Beta.13
 - **No 502 page during restart (for all users)**: ready-made nginx restart page included (`docs/nginx/cloudcore-panel-restart.html`, also in the ZIP under `monitor/docs/nginx/`). With `error_page 502 503 504`, users see a nice waiting page during update/restart that auto-reloads as soon as the panel is back – instead of a raw “502 Bad Gateway”.
@@ -230,7 +240,7 @@ Base: txAdmin 8.1.3. CloudCore has its own version number (Beta.13).
 - Updates directly in the panel via GitHub releases (see Beta.2), download also as ZIP from GitHub or via cloudcore-systems.de.
 
 ### 📦 Installation
-1. Download and unzip `cloudcore-panel-v8.0.0-beta.13-monitor.zip`
+1. Download and unzip `cloudcore-panel-v8.0.0-beta.14-monitor.zip`
 2. Replace the `monitor` folder: `alpine/opt/cfx-server/citizen/system_resources/monitor`
 3. Keep `txdata` (admins/config stay), **no** `ensure monitor` in `server.cfg`
 4. Start FXServer **without** `+exec` → panel on **port 40120**

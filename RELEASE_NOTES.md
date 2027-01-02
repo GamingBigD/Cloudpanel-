@@ -1,0 +1,159 @@
+# CloudCore Panel v8.0.0-beta.3 🧪
+
+🇩🇪 Deutsch unten · 🇬🇧 English below
+
+---
+
+## 🇩🇪 Deutsch
+
+Dritte öffentliche **Beta** vom **CloudCore Panel** — ein Fork von txAdmin mit kräftigem Blau, App-Karten und komplett deutscher Oberfläche. **Frei nutzbar, keine Lizenzprüfung, kein Lizenzkey, kein Abo, keine Sperre, Beta läuft nie ab** (MIT, txAdmin-Credits bleiben).
+
+Basis: txAdmin 8.1.3. CloudCore hat eine eigene Versionsnummer (Beta.3).
+
+### 🚫 Neu in Beta.3
+- **Falsches txAdmin-Update-Banner entfernt**: Der Vergleich mit Original-txAdmin zeigte fälschlich „Update auf 8.1.3“ an, obwohl die Fork-Basis schon txAdmin 8.1.3 ist. Banner und Konsolen-Warnung sind weg.
+- **Nur CloudCore-Updates im Panel**: Panel-Updates kommen ausschließlich über die Panel-Update-Seite aus den offiziellen CloudCore-GitHub-Releases. Original-txAdmin nicht darüber installieren, sonst wird CloudCore überschrieben.
+- **FXServer-Hinweis bleibt**: Bei neuem FXServer-Artifact warnt das Panel weiter und erinnert daran, CloudCore danach erneut einzuspielen, weil das Artifact den `monitor`-Ordner ersetzt.
+
+### ⬇️ Neu in Beta.2
+- **Panel-Update im Panel**: Update-Prüfung gegen die offiziellen CloudCore-GitHub-Releases, Banner auf dem Dashboard („CloudCore Panel Update verfügbar“), eigene Update-Seite.
+- Update nur für Master/Administrator, mit Bestätigung.
+- Ablauf: Backup vom alten `monitor`-Ordner, ZIP nur von offizieller GitHub-Release-URL laden, SHA256-Prüfung, Paket/Version validieren, Dateien ersetzen, Config/Admins/`txdata` bleiben, Fehler-Rollback, danach Neustart-Hinweis. Kein automatischer Server-Kill, nichts wird in die `server.cfg` eingetragen.
+- **CloudCore Live** (`/live`, alle 3 Sekunden): Team-Dienstplan mit Online-Status im Spiel, Server-Gesundheits-Score 0–100 aus echten Werten, Wetter und Uhrzeit im Spiel steuern (14 Wetter, Zeit einfrieren, GTA-Reset).
+- **Verlauf**: Admin-Aktionen mit Suche, Filtern und Download, dazu anpassbare Handy-Widgets auf dem Dashboard.
+- **Allowlist** neu sortiert: offene Anfragen, Freigaben und Modus als deutsche Karten, alle Funktionen bleiben.
+- **Server-Setup** neu sortiert: Schritte mit Fortschrittsbalken, alle Optionen und Prüfungen bleiben.
+- **Recipe Deployer** neu sortiert: Steps 1 bis 4 bleiben (Vorlage prüfen, Parameter, ausführen, server.cfg).
+- **Performance**: Panel-RAM frisch ca. 217 MB, App-Chunk 2,01 MB → 0,60 MB, Vendor-Chunk bleibt im Browser-Cache, sparsameres Polling.
+- **Netzwerk-Diagnose gefixt**: echte Download-/Upload-Raten alle 5 Sekunden, ohne IP-Anzeige.
+- CloudCore-Support-Seite entfernt, README kurz Deutsch/Englisch.
+
+### ✨ Was CloudCore Panel seit Beta.1 kann
+
+**Design & Sprache**
+- Kräftiges Blau mit App-Karten statt txAdmin-Standard-Look, Dashboard mit Hero und App-Kacheln, Login im CloudCore-Branding.
+- Komplett deutsche Oberfläche (949 deutsche Übersetzungen), Sprache nur in Einstellungen → Allgemein, Deutsch ist Standard.
+- Servername, Logo-Upload und Panel-Farbe in Einstellungen → Allgemein einstellbar. © CloudCore Systems und „basiert auf txAdmin (MIT)“ bleiben klein sichtbar.
+- Handy-Ansicht wie eine App: Bottom-Navigation, anpassbare Handy-Widgets, ohne Zoomen lesbar. PC-Ansicht normal breit.
+
+**Dashboard & Live**
+- Dashboard mit Server-Status, Spielern, Ressourcen und Schnellzugriff als App-Karten.
+- Live-Karte mit Spielern auf der Karte.
+- CloudCore Live (`/live`): Echtzeit alle 3 Sekunden, Team-Dienstplan, Gesundheits-Score, Wetter-/Uhrzeit-Steuerung.
+- Wirtschaft-Seite mit Server-Wirtschaftsübersicht.
+- Performance-Seite und Diagnose mit echten Werten (u. a. Netzwerk alle 5 Sekunden).
+
+**Console, Logs & Verlauf**
+- Console Pro mit Live-Konsole und Logs.
+- Server-Log mit 14-Tage-Archiv.
+- Admin-Aktionsverlauf mit Suche, Filtern und Download.
+
+**Spieler, Admins & Sicherheit**
+- Whitelist/Allowlist verbessert und sortiert, alle Schritte erhalten.
+- Admins-Seite mit Rollen und Rechte-Chips.
+- 8 deutsche Ban-Vorlagen.
+- Discord-Einstellungen ohne Webhook: nur Bot-Token, Server-ID und Ankündigungs-Kanal.
+
+**Ressourcen & Config**
+- Ressourcen-Verwaltung mit Kategorien 1–6.
+- CFG-Editor: erkennt alle `.cfg`-Dateien, Secrets werden maskiert angezeigt.
+- Server-Setup und Recipe Deployer nur verbessert/sortiert, keine Schritte entfernt.
+
+**In-Game**
+- In-Game-Menü mit `/cloudcore` bzw. `/cpanel`, blauer Glow-Rahmen.
+
+**Update & Installation**
+- Kein `ensure monitor` in der `server.cfg` nötig, wie bei txAdmin/sxPanel. `monitor`-Ordner bleibt an seinem Ort.
+- Updates direkt im Panel über GitHub-Releases (siehe Beta.2), Download auch direkt als ZIP von GitHub oder über cloudcore-systems.de.
+
+### 📦 Installation
+1. `cloudcore-panel-v8.0.0-beta.3-monitor.zip` herunterladen und entpacken
+2. Den `monitor`-Ordner ersetzen: `alpine/opt/cfx-server/citizen/system_resources/monitor`
+3. `txdata` behalten (Admins/Config bleiben), **kein** `ensure monitor` in die `server.cfg`
+4. FXServer **ohne** `+exec` starten → Panel auf **Port 40120**
+5. ⚠️ Nach FXServer-Artifact-Update wird `monitor` ersetzt — Backup machen / ZIP erneut einspielen oder Panel-Update nutzen
+
+### 🧪 Ehrlich: noch offen
+- Beta: Feedback und Fehler gern als GitHub-Issue.
+- Echter Login mit Kunden-Zugangsdaten/Cfx und In-Game-Test (`/cloudcore`, `/cpanel`, Live-Karte, Wetter/Zeit) mit Spieler online sind auf dem eigenen Server noch nicht endgetestet.
+- Discord-Bot in den Panel-Einstellungen ist deaktiviert/nicht eingerichtet; Kanal-Dropdown/Rollen erst mit Token + Server-ID und Bot online.
+
+---
+
+## 🇬🇧 English
+
+Third public **beta** of the **CloudCore Panel** — a txAdmin fork with strong blue design, app cards and a fully German UI (language switch in Settings → General). **Free to use, no license check, no license key, no subscription, no lock, beta never expires** (MIT, txAdmin credits remain).
+
+Base: txAdmin 8.1.3. CloudCore has its own version number (Beta.3).
+
+### 🚫 New in Beta.3
+- **False txAdmin update banner removed**: Comparing against stock txAdmin falsely reported an "update to 8.1.3", although the fork base already is txAdmin 8.1.3. Banner and console warning are gone.
+- **CloudCore updates only**: Panel updates come exclusively from the official CloudCore GitHub releases via the in-panel update page. Do not install stock txAdmin over it, or CloudCore will be overwritten.
+- **FXServer notice kept**: The panel still warns about new FXServer artifacts and reminds you to re-apply CloudCore afterwards, because artifacts replace the `monitor` folder.
+
+### ⬇️ New in Beta.2
+- **In-panel updates**: Update check against the official CloudCore GitHub releases, dashboard banner ("CloudCore Panel Update verfügbar"), dedicated update page.
+- Updates for master/admin only, with confirmation.
+- Flow: backup of the old `monitor` folder, ZIP only from the official GitHub release URL, SHA256 verification, package/version validation, file replacement, config/admins/`txdata` preserved, rollback on errors, restart notice afterwards. No automatic server kill, nothing is written into `server.cfg`.
+- **CloudCore Live** (`/live`, every 3 seconds): team roster with in-game online status, server health score 0–100 from real values, in-game weather and clock control (14 weather types, freeze time, GTA reset).
+- **History**: admin actions with search, filters and download, plus customizable mobile dashboard widgets.
+- **Allowlist** reorganized: open requests, approvals and mode as German cards, all functions kept.
+- **Server setup** reorganized: steps with progress bar, all options and validations kept.
+- **Recipe deployer** reorganized: steps 1 to 4 kept (review recipe, parameters, run, server.cfg).
+- **Performance**: fresh panel RAM around 217 MB, app chunk 2.01 MB → 0.60 MB, vendor chunk stays in browser cache, lighter polling.
+- **Network diagnostics fixed**: real download/upload rates every 5 seconds, no IP shown.
+- CloudCore support page removed, short German/English README.
+
+### ✨ What CloudCore Panel can do since Beta.1
+
+**Design & language**
+- Strong blue with app cards instead of the stock txAdmin look, dashboard with hero and app tiles, CloudCore-branded login.
+- Fully German UI (949 German translations), language only in Settings → General, German is the default.
+- Server name, logo upload and panel color in Settings → General. © CloudCore Systems and "based on txAdmin (MIT)" stay visible in small print.
+- Mobile view like an app: bottom navigation, customizable mobile widgets, readable without zooming. Normal wide PC view.
+
+**Dashboard & live**
+- Dashboard with server status, players, resources and quick access as app cards.
+- Live map with players on the map.
+- CloudCore Live (`/live`): realtime every 3 seconds, team roster, health score, weather/clock control.
+- Economy page with server economy overview.
+- Performance page and diagnostics with real values (including network every 5 seconds).
+
+**Console, logs & history**
+- Console Pro with live console and logs.
+- Server log with 14-day archive.
+- Admin action history with search, filters and download.
+
+**Players, admins & security**
+- Whitelist/allowlist improved and reorganized, all steps kept.
+- Admins page with roles and permission chips.
+- 8 German ban templates.
+- Discord settings without webhook: bot token, server ID and announcement channel only.
+
+**Resources & config**
+- Resource management with categories 1–6.
+- CFG editor: detects all `.cfg` files, secrets are masked.
+- Server setup and recipe deployer only improved/reorganized, no steps removed.
+
+**In-game**
+- In-game menu via `/cloudcore` or `/cpanel`, blue glow frame.
+
+**Updates & installation**
+- No `ensure monitor` in `server.cfg` needed, like txAdmin/sxPanel. The `monitor` folder stays in place.
+- Updates directly in the panel via GitHub releases (see Beta.2), download also as ZIP from GitHub or via cloudcore-systems.de.
+
+### 📦 Installation
+1. Download and unzip `cloudcore-panel-v8.0.0-beta.3-monitor.zip`
+2. Replace the `monitor` folder: `alpine/opt/cfx-server/citizen/system_resources/monitor`
+3. Keep `txdata` (admins/config stay), **no** `ensure monitor` in `server.cfg`
+4. Start FXServer **without** `+exec` → panel on **port 40120**
+5. ⚠️ FXServer artifact updates replace `monitor` — keep a backup / re-apply the ZIP or use the in-panel update
+
+### 🧪 Honestly: still open
+- Beta: feedback and bugs welcome as GitHub issues.
+- Real login with customer credentials/Cfx and in-game test (`/cloudcore`, `/cpanel`, live map, weather/clock) with a player online are not yet end-tested on our own server.
+- The Discord bot in panel settings is disabled/not configured; channel dropdown/roles only with token + server ID and bot online.
+
+---
+
+**Lizenz / License:** MIT · basiert auf / based on [txAdmin](https://github.com/tabarra/txAdmin) · © CloudCore Systems

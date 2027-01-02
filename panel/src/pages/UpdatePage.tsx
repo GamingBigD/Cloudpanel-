@@ -1,41 +1,95 @@
-import { useCallback, useEffect, useState } from 'react';
-import { CheckCircle2, Download, History, RefreshCw, ShieldCheck, TriangleAlert } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  ArrowRight, ArrowUp, Bug, Check, CheckCircle2, ChevronDown, Download, History,
+  Loader2, Newspaper, RefreshCw, RotateCcw, ShieldCheck, Sparkles, Wrench,
+} from 'lucide-react';
 import { useAuthedFetcher } from '@/hooks/fetch';
-
 
 // Sicheres Mini-Markdown: React-Textknoten statt HTML, kein XSS.
 function inline(text: string) {
   const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\(https:\/\/github\.com\/[^)]+\))/g);
   return parts.map((part, i) => {
     if (part.startsWith('**') && part.endsWith('**')) return <b key={i}>{part.slice(2, -2)}</b>;
-    if (part.startsWith('`') && part.endsWith('`')) return <code key={i} className="rounded bg-muted px-1">{part.slice(1, -1)}</code>;
+    if (part.startsWith('`') && part.endsWith('`')) return <code key={i} className="rounded bg-sky-950/60 px-1 text-sky-100">{part.slice(1, -1)}</code>;
     const m = part.match(/^\[([^\]]+)\]\((https:\/\/github\.com\/[^)]+)\)$/);
-    if (m) return <a key={i} className="text-primary underline" href={m[2]} target="_blank" rel="noreferrer">{m[1]}</a>;
+    if (m) return <a key={i} className="text-sky-300 underline" href={m[2]} target="_blank" rel="noreferrer">{m[1]}</a>;
     return <span key={i}>{part}</span>;
   });
 }
+
 function Notes({ text }: { text: string }) {
   const lines = String(text || '').split(/\r?\n/);
-  return <div className="space-y-1.5 text-sm text-muted-foreground">{lines.map((line, i) => {
+  return <div className="space-y-1.5 text-sm leading-6 text-sky-100/80">{lines.map((line, i) => {
     const t = line.trim();
     if (!t || t === '---') return null;
-    if (t.startsWith('### ')) return <h4 key={i} className="pt-3 font-bold text-foreground">{inline(t.slice(4))}</h4>;
-    if (t.startsWith('## ')) return <h3 key={i} className="pt-3 text-base font-bold text-foreground">{inline(t.slice(3))}</h3>;
-    if (t.startsWith('# ')) return <h3 key={i} className="text-base font-bold text-foreground">{inline(t.slice(2))}</h3>;
+    if (t.startsWith('### ')) return <h4 key={i} className="pt-3 font-bold text-white">{inline(t.slice(4))}</h4>;
+    if (t.startsWith('## ')) return <h3 key={i} className="pt-3 text-base font-bold text-white">{inline(t.slice(3))}</h3>;
+    if (t.startsWith('# ')) return <h3 key={i} className="text-base font-bold text-white">{inline(t.slice(2))}</h3>;
     if (/^[-*] /.test(t)) return <p key={i} className="pl-4">• {inline(t.slice(2))}</p>;
     if (/^\d+\. /.test(t)) return <p key={i} className="pl-4">{inline(t)}</p>;
     return <p key={i}>{inline(t)}</p>;
   })}</div>;
 }
 
-// CloudCore Panel Update: Prüfung gegen offizielles GitHub-Repo,
-// Update nur für Master/Administrator, keine Lizenzprüfung (MIT).
+type Category = 'neu' | 'fix' | 'verbessert';
+const categoryMeta: Record<Category, { label: string; chip: string; dot: string; icon: any }> = {
+  neu: { label: 'NEU', chip: 'border-emerald-400/60 bg-emerald-500/15 text-emerald-300', dot: 'bg-emerald-400', icon: Sparkles },
+  fix: { label: 'FIX', chip: 'border-red-400/60 bg-red-500/15 text-red-300', dot: 'bg-red-400', icon: Bug },
+  verbessert: { label: 'VERBESSERT', chip: 'border-sky-400/60 bg-sky-500/15 text-sky-300', dot: 'bg-sky-400', icon: Wrench },
+};
+
+function classify(text: string, heading = ''): Category {
+  const s = `${heading} ${text}`.toLowerCase();
+  if (/(fix|gefixt|fehler|falsch|entfernt|weg|banner|bug|korrigiert|behoben)/.test(s)) return 'fix';
+  if (/(verbessert|sortiert|performance|klarer|lesbar|optimiert|neu sortiert|überarbeitet)/.test(s)) return 'verbessert';
+  return 'neu';
+}
+
+function germanBullets(notes: string, limit = 6) {
+  const lines = String(notes || '').split(/\r?\n/);
+  const out: { text: string; category: Category }[] = [];
+  let inGerman = false;
+  let heading = '';
+  for (const raw of lines) {
+    const t = raw.trim();
+    if (/^## .*Deutsch/.test(t)) { inGerman = true; continue; }
+    if (/^## .*English/.test(t)) break;
+    if (!inGerman && lines.some((l) => /Deutsch/.test(l))) continue;
+    if (t.startsWith('### ')) { heading = t.slice(4); continue; }
+    if (/^[-*] /.test(t)) {
+      const text = t.slice(2).replace(/\*\*/g, '');
+      if (text.length > 8) out.push({ text, category: classify(text, heading) });
+      if (out.length >= limit) break;
+    }
+  }
+  return out;
+}
+
+function releaseCategories(notes: string): Category[] {
+  const cats = new Set(germanBullets(notes, 40).map((b) => b.category));
+  return (['neu', 'fix', 'verbessert'] as Category[]).filter((c) => cats.has(c));
+}
+
+function shortVersion(v?: string) {
+  if (!v) return '–';
+  const m = String(v).match(/beta\.(\d+)/i);
+  return m ? `Beta.${m[1]}` : v;
+}
+
+const steps = ['Backup', 'Download', 'SHA-Prüfung', 'Installieren', 'Neustart'];
+
+// CloudCore Panel Update (Mischung App-Store + Release-Karten):
+// Prüfung gegen offizielles GitHub-Repo, Update nur Master/Administrator,
+// keine Lizenzprüfung (MIT), Changelog sicher gerendert.
 export default function UpdatePage() {
   const fetcher = useAuthedFetcher();
   const [data, setData] = useState<any>(null);
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
+  const [applying, setApplying] = useState(false);
+  const [step, setStep] = useState(-1);
   const [confirm, setConfirm] = useState(false);
+  const [open, setOpen] = useState<Record<string, boolean>>({});
 
   const load = useCallback(async (force = false) => {
     setBusy(true);
@@ -49,123 +103,227 @@ export default function UpdatePage() {
 
   useEffect(() => { load(); }, [load]);
 
+  useEffect(() => {
+    if (!applying) return;
+    setStep(0);
+    const id = setInterval(() => setStep((s) => Math.min(s + 1, steps.length - 2)), 3500);
+    return () => clearInterval(id);
+  }, [applying]);
+
   const apply = async () => {
     if (!confirm) { setMsg('Bitte erst bestätigen, dass du das Update starten willst.'); return; }
-    setBusy(true); setMsg('Update wird geladen, geprüft und installiert…');
+    setBusy(true); setApplying(true); setMsg('Update wird geladen, geprüft und installiert…');
     try {
       const d = await fetcher('/cloudcore/update/apply', { method: 'POST', body: { confirm: true } });
       setMsg(d?.message || d?.error || 'Fertig.');
-      if (d?.ok) await load(true);
-    } catch (e: any) { setMsg(String(e.message || e)); }
-    finally { setBusy(false); }
+      if (d?.ok) { setStep(steps.length - 1); await load(true); }
+      else setStep(-1);
+    } catch (e: any) { setMsg(String(e.message || e)); setStep(-1); }
+    finally { setBusy(false); setApplying(false); }
   };
 
-  const card = 'rounded-2xl border bg-card p-4 shadow-sm';
-  const btn = 'rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50';
   const rel = data?.release;
+  const changelog: any[] = useMemo(
+    () => (rel?.changelog?.length ? rel.changelog : rel ? [rel] : []),
+    [rel],
+  );
+  const highlights = useMemo(() => germanBullets(rel?.notes || '', 3), [rel]);
+  const updateAvailable = !!data?.updateAvailable;
 
   return (
-    <div className="mx-auto w-full max-w-4xl space-y-4 p-4 pb-24">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="flex items-center gap-2 text-2xl font-bold">
-          <Download className="h-6 w-6 text-primary" />Panel-Update
-        </h1>
-        <button className="flex items-center gap-2 rounded-lg border px-3 py-1.5 text-sm" disabled={busy} onClick={() => load(true)}>
-          <RefreshCw className="h-4 w-4" />Prüfen
+    <div className="mx-auto w-full max-w-6xl space-y-5 p-4 pb-24 text-white">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="flex items-center gap-2 text-3xl font-extrabold tracking-tight">
+            <Download className="h-7 w-7 text-sky-400" />Update &amp; Changelog
+          </h1>
+          <p className="mt-1 text-sm text-sky-200/70">Wie im App Store: sehen, was neu ist, dann updaten.</p>
+        </div>
+        <button className="flex items-center gap-2 rounded-xl border border-sky-400/40 bg-sky-950/40 px-3 py-2 text-sm font-semibold hover:bg-sky-900/50 disabled:opacity-50" disabled={busy} onClick={() => load(true)}>
+          <RefreshCw className={`h-4 w-4 ${busy ? 'animate-spin' : ''}`} />Prüfen
         </button>
       </div>
 
-      {msg && <div className="rounded-xl border bg-card p-3 text-sm">{msg}</div>}
-      {!data && <div className={card}>Update-Status laden…</div>}
+      {msg && <div className="rounded-2xl border border-sky-400/30 bg-[#0b2a4d] p-3 text-sm text-sky-100">{msg}</div>}
+      {!data && <div className="rounded-3xl border border-sky-400/25 bg-[#0b2a4d] p-6">Update-Status laden…</div>}
 
       {data && (
         <>
-          <section className={card}>
-            {data.updateAvailable ? (
-              <div className="flex items-start gap-3">
-                <TriangleAlert className="mt-1 h-8 w-8 shrink-0 text-amber-500" />
-                <div>
-                  <h2 className="text-xl font-bold">Update verfügbar: {data.latestVersion}</h2>
-                  <p className="text-sm text-muted-foreground">
-                    Installiert: <b>{data.currentVersion}</b> · Neu: <b>{data.latestVersion}</b>
-                    {rel?.publishedAt ? ` · veröffentlicht ${new Date(rel.publishedAt).toLocaleDateString('de-DE')}` : ''}
-                  </p>
+          {/* App-Store Update-Karte */}
+          <section className="overflow-hidden rounded-3xl border border-sky-400/40 bg-gradient-to-br from-[#0d4d8f] via-[#0b3f7d] to-[#082f5f] p-5 shadow-lg sm:p-7">
+            <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+              <div className={`flex h-20 w-20 shrink-0 items-center justify-center rounded-3xl shadow-md ${updateAvailable ? 'bg-emerald-500' : 'bg-sky-500'}`}>
+                {updateAvailable ? <ArrowUp className="h-10 w-10 text-white" /> : <Check className="h-10 w-10 text-white" />}
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-bold uppercase tracking-wide text-sky-300">
+                  {updateAvailable ? 'Update verfügbar' : 'Panel ist aktuell'}
+                </p>
+                <h2 className="mt-1 text-3xl font-extrabold leading-tight sm:text-4xl">
+                  CloudCore Panel {shortVersion(data.latestVersion || data.currentVersion)}
+                </h2>
+                <p className="mt-2 flex flex-wrap items-center gap-2 text-sky-100/85">
+                  <span>Installiert ist <b>{shortVersion(data.currentVersion)}</b></span>
+                  <ArrowRight className="h-4 w-4" />
+                  <span>Neu ist <b>{shortVersion(data.latestVersion || data.currentVersion)}</b></span>
+                  {rel?.publishedAt && <span>· {new Date(rel.publishedAt).toLocaleDateString('de-DE')}</span>}
+                </p>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <span className={`rounded-full border px-3 py-1 text-xs font-extrabold ${categoryMeta.neu.chip}`}>NEU</span>
+                  <span className="rounded-full border border-orange-400/60 bg-orange-500/15 px-3 py-1 text-xs font-extrabold text-orange-300">BACKUP</span>
+                  <span className="rounded-full border border-teal-400/60 bg-teal-500/15 px-3 py-1 text-xs font-extrabold text-teal-300">ROLLBACK</span>
+                  <span className="rounded-full border border-sky-300/50 bg-sky-400/10 px-3 py-1 text-xs font-extrabold text-sky-200">KEINE LIZENZ</span>
                 </div>
               </div>
-            ) : (
-              <div className="flex items-start gap-3">
-                <CheckCircle2 className="mt-1 h-8 w-8 shrink-0 text-green-500" />
-                <div>
-                  <h2 className="text-xl font-bold">Panel ist aktuell</h2>
-                  <p className="text-sm text-muted-foreground">
-                    Installiert: <b>{data.currentVersion}</b>
-                    {data.latestVersion ? <> · Neuestes Release: <b>{data.latestVersion}</b></> : null}
-                  </p>
+            </div>
+
+            {(applying || step >= 0) && (
+              <div className="mt-6 rounded-2xl bg-sky-950/40 p-4">
+                <div className="mb-3 flex items-center gap-2 text-sm font-bold">
+                  {applying ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4 text-emerald-400" />}
+                  {applying ? 'Update läuft…' : 'Update installiert – bitte FXServer/Panel neu starten'}
+                </div>
+                <div className="grid grid-cols-5 gap-2">
+                  {steps.map((s, i) => (
+                    <div key={s} className="text-center">
+                      <div className={`mx-auto flex h-8 w-8 items-center justify-center rounded-full text-xs font-extrabold ${i < step ? 'bg-emerald-500 text-white' : i === step ? 'animate-pulse bg-sky-400 text-sky-950' : 'bg-sky-900 text-sky-300'}`}>
+                        {i < step ? <Check className="h-4 w-4" /> : i + 1}
+                      </div>
+                      <p className="mt-1 text-[11px] font-semibold text-sky-100/80">{s}</p>
+                    </div>
+                  ))}
+                </div>
+                <div className="mt-3 h-2 overflow-hidden rounded-full bg-sky-950">
+                  <div className="h-full rounded-full bg-emerald-400 transition-all duration-700" style={{ width: `${Math.max(8, ((step + 1) / steps.length) * 100)}%` }} />
                 </div>
               </div>
             )}
-            <p className="mt-3 flex items-center gap-2 text-sm text-muted-foreground">
-              <ShieldCheck className="h-4 w-4 text-green-500" />
-              {data.note || 'Frei nutzbar (txAdmin-Fork, MIT). Keine Lizenzprüfung, kein Lizenzkey.'}
-              <br />CloudCore-Version und txAdmin-Basis sind getrennt: Diese Seite zeigt nur CloudCore-Updates. Original-txAdmin nicht darüber installieren, sonst wird CloudCore überschrieben.
-            </p>
-            {rel?.releaseUrl && (
-              <p className="mt-2 text-sm">
-                Quelle: <a className="text-primary underline" href={rel.releaseUrl} target="_blank" rel="noreferrer">
-                  GitHub GamingBigD/Cloudpanel- {rel.tag}
-                </a>
-              </p>
-            )}
-          </section>
 
-          <section className={card}>
-            <h2 className="mb-2 text-lg font-bold">So läuft das Update</h2>
-            <ol className="list-decimal space-y-1 pl-5 text-sm text-muted-foreground">
-              <li>Backup vom aktuellen monitor-Ordner wird angelegt</li>
-              <li>ZIP wird von GitHub geladen und per SHA256 geprüft</li>
-              <li>Dateien werden ersetzt, Config/Admins/txdata bleiben</li>
-              <li>Bei Fehlern wird automatisch zurückgerollt</li>
-              <li>Danach FXServer/Panel neu starten (kein automatischer Kill)</li>
-            </ol>
-
-            {data.updateAvailable && data.canUpdate && (
-              <div className="mt-4 space-y-3">
-                <label className="flex items-center gap-2 text-sm">
-                  <input type="checkbox" checked={confirm} onChange={(e) => setConfirm(e.target.checked)} />
-                  Ich will jetzt auf {data.latestVersion} updaten und danach neu starten
+            {updateAvailable && data.canUpdate && (
+              <div className="mt-6 space-y-3">
+                <label className="flex items-start gap-2 text-sm text-sky-50">
+                  <input className="mt-0.5 h-4 w-4" type="checkbox" checked={confirm} onChange={(e) => setConfirm(e.target.checked)} />
+                  Ich will jetzt auf {shortVersion(data.latestVersion)} updaten und danach FXServer/Panel neu starten
                 </label>
-                <button className={btn} disabled={busy || !confirm} onClick={apply}>
-                  {busy ? 'Update läuft…' : `Jetzt auf ${data.latestVersion} updaten`}
-                </button>
+                <div className="flex flex-col gap-3 sm:flex-row">
+                  <button className="flex-1 rounded-2xl bg-emerald-500 px-5 py-3.5 text-base font-extrabold text-white shadow hover:bg-emerald-400 disabled:opacity-50" disabled={busy || !confirm} onClick={apply}>
+                    {applying ? 'Update läuft…' : 'Jetzt updaten'}
+                  </button>
+                  <a href="#changelog" className="flex-1 rounded-2xl bg-sky-950/70 px-5 py-3.5 text-center text-base font-extrabold text-white hover:bg-sky-950">
+                    Changelog ansehen
+                  </a>
+                </div>
               </div>
             )}
-            {data.updateAvailable && !data.canUpdate && (
-              <p className="mt-3 text-sm text-muted-foreground">Nur Master/Administrator darf das Update starten.</p>
+            {updateAvailable && !data.canUpdate && (
+              <p className="mt-5 text-sm text-sky-100/85">Nur Master/Administrator darf das Update starten.</p>
             )}
+            {!updateAvailable && (
+              <a href="#changelog" className="mt-6 block rounded-2xl bg-sky-950/70 px-5 py-3.5 text-center text-base font-extrabold text-white hover:bg-sky-950 sm:inline-block sm:px-8">
+                Changelog ansehen
+              </a>
+            )}
+            <p className="mt-4 flex items-start gap-2 text-xs leading-5 text-sky-100/70">
+              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+              <span>{data.note || 'Frei nutzbar (txAdmin-Fork, MIT). Keine Lizenzprüfung, kein Lizenzkey.'} Nur CloudCore-Updates von GitHub GamingBigD/Cloudpanel- – Original-txAdmin nicht darüber installieren, sonst wird CloudCore überschrieben. Config/Admins/txdata bleiben, nichts wird in die server.cfg eingetragen.</span>
+            </p>
           </section>
 
-          <section className={card}>
-            <h2 className="mb-3 flex items-center gap-2 text-lg font-bold"><History className="h-5 w-5 text-primary" />Changelog</h2>
-            <p className="mb-3 text-sm text-muted-foreground">Was sich geändert hat – direkt im Panel, nicht nur auf GitHub. Installiert: <b>{data.currentVersion}</b>{data.latestVersion ? <> · Verfügbar: <b>{data.latestVersion}</b></> : null}</p>
-            <div className="space-y-3">
-              {(rel?.changelog?.length ? rel.changelog : rel ? [rel] : []).map((r: any, idx: number) => (
-                <details key={r.tag || idx} open={idx === 0} className="rounded-xl border bg-muted/30 p-3">
-                  <summary className="cursor-pointer font-bold">
-                    {r.name || r.tag}
-                    <span className="ml-2 text-xs font-normal text-muted-foreground">
-                      {r.version === data.currentVersion ? 'installiert' : r.version === data.latestVersion ? 'verfügbar' : ''}
-                      {r.publishedAt ? ` · ${new Date(r.publishedAt).toLocaleDateString('de-DE')}` : ''}
-                      {r.prerelease ? ' · Beta' : ''}
-                    </span>
-                  </summary>
-                  <div className="mt-3 max-h-[32rem] overflow-auto pr-1"><Notes text={r.notes} /></div>
-                  {r.releaseUrl && <p className="mt-3 text-xs"><a className="text-primary underline" href={r.releaseUrl} target="_blank" rel="noreferrer">Auf GitHub öffnen</a></p>}
-                </details>
-              ))}
-              {!rel && <p className="text-sm text-muted-foreground">Changelog konnte nicht von GitHub geladen werden.</p>}
+          {/* Was ist neu */}
+          {highlights.length > 0 && (
+            <section>
+              <h2 className="mb-3 text-2xl font-extrabold">Was ist neu?</h2>
+              <div className="grid gap-3 sm:grid-cols-3">
+                {highlights.map((h, i) => {
+                  const meta = categoryMeta[h.category];
+                  const Icon = meta.icon;
+                  const colors = ['bg-pink-500', 'bg-red-500', 'bg-sky-500'];
+                  return (
+                    <article key={i} className="rounded-3xl border border-sky-400/25 bg-[#0d335c] p-5">
+                      <div className={`flex h-12 w-12 items-center justify-center rounded-2xl ${colors[i % colors.length]}`}>
+                        <Icon className="h-6 w-6 text-white" />
+                      </div>
+                      <span className={`mt-4 inline-block rounded-full border px-2.5 py-0.5 text-[11px] font-extrabold ${meta.chip}`}>{meta.label}</span>
+                      <p className="mt-2 text-sm leading-6 text-sky-50">{inline(h.text)}</p>
+                    </article>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
+          {/* Release-Karten */}
+          <section id="changelog">
+            <h2 className="mb-1 flex items-center gap-2 text-2xl font-extrabold">
+              <History className="h-6 w-6 text-sky-400" />Changelog
+            </h2>
+            <p className="mb-4 text-sm text-sky-200/70">Jede Version als eigene Karte. Aufklappen, lesen, updaten.</p>
+            <div className="grid items-start gap-4 lg:grid-cols-2">
+              {changelog.map((r: any, idx: number) => {
+                const key = r.tag || String(idx);
+                const isOpen = open[key] ?? idx === 0;
+                const bullets = germanBullets(r.notes, 5);
+                const cats = releaseCategories(r.notes);
+                const status = r.version === data.currentVersion ? 'installiert' : r.version === data.latestVersion ? 'verfügbar' : '';
+                return (
+                  <article key={key} className={`rounded-3xl border bg-[#0d335c] p-5 ${idx === 0 ? 'border-sky-400/50 lg:row-span-2' : 'border-sky-400/25'}`}>
+                    <button className="flex w-full items-start gap-4 text-left" onClick={() => setOpen((o) => ({ ...o, [key]: !isOpen }))}>
+                      <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-emerald-500">
+                        <ArrowUp className="h-7 w-7 text-white" />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-2xl font-extrabold">{shortVersion(r.version)}</span>
+                        <span className="mt-0.5 block text-sm text-sky-200/70">
+                          {r.publishedAt ? new Date(r.publishedAt).toLocaleDateString('de-DE') : ''}
+                          {status ? ` · ${status}` : ''}{r.prerelease ? ' · Beta' : ''}
+                        </span>
+                      </span>
+                      <ChevronDown className={`mt-1 h-5 w-5 shrink-0 text-sky-300 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+                    </button>
+                    <div className="mt-4 flex flex-wrap gap-2">
+                      {cats.map((c) => (
+                        <span key={c} className={`rounded-full border px-3 py-1 text-xs font-extrabold ${categoryMeta[c].chip}`}>{categoryMeta[c].label}</span>
+                      ))}
+                      {status && <span className="rounded-full border border-sky-300/50 bg-sky-400/10 px-3 py-1 text-xs font-extrabold text-sky-200">{status.toUpperCase()}</span>}
+                    </div>
+                    {bullets.length > 0 && (
+                      <ul className="mt-4 space-y-2.5">
+                        {bullets.map((b, i) => (
+                          <li key={i} className="flex items-start gap-2.5 text-sm leading-6 text-sky-50">
+                            <span className={`mt-2 h-2.5 w-2.5 shrink-0 rounded-full ${categoryMeta[b.category].dot}`} />
+                            <span>{inline(b.text)}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    {isOpen && (
+                      <div className="mt-4 border-t border-sky-400/20 pt-4">
+                        <p className="mb-2 flex items-center gap-2 text-sm font-extrabold"><Newspaper className="h-4 w-4 text-sky-400" />Release Notes</p>
+                        <div className="max-h-[32rem] overflow-auto pr-1"><Notes text={r.notes} /></div>
+                        {r.releaseUrl && <p className="mt-3 text-xs"><a className="text-sky-300 underline" href={r.releaseUrl} target="_blank" rel="noreferrer">Auf GitHub öffnen</a></p>}
+                      </div>
+                    )}
+                    {idx === 0 && updateAvailable && data.canUpdate && (
+                      <button className="mt-5 w-full rounded-2xl bg-emerald-500 px-5 py-3.5 font-extrabold text-white hover:bg-emerald-400 disabled:opacity-50" disabled={busy || !confirm} onClick={apply}>
+                        {confirm ? `Auf ${shortVersion(data.latestVersion)} updaten` : 'Oben bestätigen, dann updaten'}
+                      </button>
+                    )}
+                  </article>
+                );
+              })}
+              {!rel && <p className="text-sm text-sky-200/70">Changelog konnte nicht von GitHub geladen werden.</p>}
             </div>
           </section>
-          <p className="text-xs text-muted-foreground">© CloudCore Systems · basiert auf txAdmin (MIT) · Credits bleiben</p>
+
+          <section className="rounded-3xl border border-sky-400/25 bg-[#0d335c] p-5">
+            <h2 className="mb-3 flex items-center gap-2 text-lg font-extrabold"><RotateCcw className="h-5 w-5 text-teal-300" />So läuft das Update</h2>
+            <ol className="grid gap-2 text-sm text-sky-100/85 sm:grid-cols-2 lg:grid-cols-5">
+              {['Backup vom monitor-Ordner', 'ZIP von GitHub laden', 'SHA256 prüfen', 'Dateien ersetzen, txdata bleibt', 'Neu starten, Rollback bei Fehlern'].map((s, i) => (
+                <li key={s} className="rounded-2xl bg-sky-950/40 p-3"><b className="text-sky-300">{i + 1}.</b> {s}</li>
+              ))}
+            </ol>
+          </section>
+          <p className="text-xs text-sky-200/60">© CloudCore Systems · basiert auf txAdmin (MIT) · Credits bleiben</p>
         </>
       )}
     </div>

@@ -1,4 +1,4 @@
-# CloudCore Panel v8.0.0-beta.6 🧪
+# CloudCore Panel v8.0.0-beta.7 🧪
 
 🇩🇪 Deutsch unten · 🇬🇧 English below
 
@@ -6,9 +6,15 @@
 
 ## 🇩🇪 Deutsch
 
-Sechste öffentliche **Beta** vom **CloudCore Panel** — ein Fork von txAdmin mit kräftigem Blau, App-Karten und komplett deutscher Oberfläche. **Frei nutzbar, keine Lizenzprüfung, kein Lizenzkey, kein Abo, keine Sperre, Beta läuft nie ab** (MIT, txAdmin-Credits bleiben).
+Siebte öffentliche **Beta** vom **CloudCore Panel** — ein Fork von txAdmin mit kräftigem Blau, App-Karten und komplett deutscher Oberfläche. **Frei nutzbar, keine Lizenzprüfung, kein Lizenzkey, kein Abo, keine Sperre, Beta läuft nie ab** (MIT, txAdmin-Credits bleiben).
 
-Basis: txAdmin 8.1.3. CloudCore hat eine eigene Versionsnummer (Beta.6).
+Basis: txAdmin 8.1.3. CloudCore hat eine eigene Versionsnummer (Beta.7).
+
+### 🛠️ Neu in Beta.7
+- **Neuestes Changelog auf/zu klappbar**: Die Release-Karte lässt sich komplett zu- und wieder aufklappen (Button „Zuklappen/Aufklappen“), nur die neueste Version, keine alten Changelogs.
+- **Update direkt im Panel ausführen**: „Jetzt updaten“ öffnet die Bestätigung im Panel, „Update jetzt ausführen“ startet echt Backup, Download von GitHub, SHA256-Prüfung, Installieren und Rollback bei Fehlern – nur Master/Administrator, danach Neustart-Hinweis.
+- **Changelog wird beim Update mit eingefügt**: In Bestätigung, Fortschritt und nach dem Update steht der Changelog-Text der neuen Version direkt im Panel.
+- **Design wie Vorschau Mischung 1+2**: Oben App-Store-Karte mit grünem Update-Button und Chips, darunter „Was ist neu?“-Karten und die Release-Karte, kräftiges Blau, Handy und PC.
 
 ### 📰 Neu in Beta.6
 - **Nur neuestes Changelog im Panel**: Die Update-Seite zeigt nur noch das Changelog der neuesten Version. Alte Release-Karten und der Changelog-Verlauf sind raus – auch wenn kein Update verfügbar ist, steht dort nur die aktuelle neueste Version.
@@ -79,7 +85,7 @@ Basis: txAdmin 8.1.3. CloudCore hat eine eigene Versionsnummer (Beta.6).
 - Updates direkt im Panel über GitHub-Releases (siehe Beta.2), Download auch direkt als ZIP von GitHub oder über cloudcore-systems.de.
 
 ### 📦 Installation
-1. `cloudcore-panel-v8.0.0-beta.6-monitor.zip` herunterladen und entpacken
+1. `cloudcore-panel-v8.0.0-beta.7-monitor.zip` herunterladen und entpacken
 2. Den `monitor`-Ordner ersetzen: `alpine/opt/cfx-server/citizen/system_resources/monitor`
 3. `txdata` behalten (Admins/Config bleiben), **kein** `ensure monitor` in die `server.cfg`
 4. FXServer **ohne** `+exec` starten → Panel auf **Port 40120**
@@ -94,9 +100,15 @@ Basis: txAdmin 8.1.3. CloudCore hat eine eigene Versionsnummer (Beta.6).
 
 ## 🇬🇧 English
 
-Sixth public **beta** of the **CloudCore Panel** — a txAdmin fork with strong blue design, app cards and a fully German UI (language switch in Settings → General). **Free to use, no license check, no license key, no subscription, no lock, beta never expires** (MIT, txAdmin credits remain).
+Seventh public **beta** of the **CloudCore Panel** — a txAdmin fork with strong blue design, app cards and a fully German UI (language switch in Settings → General). **Free to use, no license check, no license key, no subscription, no lock, beta never expires** (MIT, txAdmin credits remain).
 
-Base: txAdmin 8.1.3. CloudCore has its own version number (Beta.6).
+Base: txAdmin 8.1.3. CloudCore has its own version number (Beta.7).
+
+### 🛠️ New in Beta.7
+- **Newest changelog collapsible**: The release card fully collapses and expands again, newest version only, no old changelogs.
+- **Run updates inside the panel**: "Jetzt updaten" opens in-panel confirmation, "Update jetzt ausführen" really runs backup, GitHub download, SHA256 check, install and rollback on errors – master/admin only, restart notice afterwards.
+- **Changelog inserted during update**: Confirmation, progress and post-update view show the new version changelog text directly in the panel.
+- **Design like proposal mix 1+2**: App-store card with green update button and chips on top, "Was ist neu?" cards and release card below, strong blue, mobile and PC.
 
 ### 📰 New in Beta.6
 - **Only the newest changelog in the panel**: The update page now shows only the changelog of the newest version. Old release cards and the changelog history are gone – even when no update is available, only the current newest version is shown.
@@ -167,7 +179,7 @@ Base: txAdmin 8.1.3. CloudCore has its own version number (Beta.6).
 - Updates directly in the panel via GitHub releases (see Beta.2), download also as ZIP from GitHub or via cloudcore-systems.de.
 
 ### 📦 Installation
-1. Download and unzip `cloudcore-panel-v8.0.0-beta.6-monitor.zip`
+1. Download and unzip `cloudcore-panel-v8.0.0-beta.7-monitor.zip`
 2. Replace the `monitor` folder: `alpine/opt/cfx-server/citizen/system_resources/monitor`
 3. Keep `txdata` (admins/config stay), **no** `ensure monitor` in `server.cfg`
 4. Start FXServer **without** `+exec` → panel on **port 40120**

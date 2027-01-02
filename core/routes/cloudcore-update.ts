@@ -217,6 +217,8 @@ export async function cloudcore_update_apply(ctx: AuthedCtx) {
             shaChecked: sha.checked,
             backup: backupDir,
             restartRequired: true,
+            // Changelog der neuen Version mit zurückgeben, Panel zeigt ihn beim Update an.
+            changelog: latest.changelog?.[0] || { version: latest.version, tag: latest.tag, notes: latest.notes, publishedAt: latest.publishedAt, releaseUrl: latest.releaseUrl },
             message: 'Update installiert. Bitte FXServer/Panel neu starten, damit die neue Version aktiv wird. Config/Admins/txdata blieben unverändert.',
         });
     } catch (err: any) {

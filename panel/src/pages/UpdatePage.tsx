@@ -107,8 +107,9 @@ export default function UpdatePage() {
   const [busy, setBusy] = useState(false);
   const [applying, setApplying] = useState(false);
   const [step, setStep] = useState(-1);
-  const [confirm, setConfirm] = useState(false);
-  const [open, setOpen] = useState<Record<string, boolean>>({});
+  const [showConfirm, setShowConfirm] = useState(false);
+  const [changelogOpen, setChangelogOpen] = useState(true);
+  const [resultChangelog, setResultChangelog] = useState<any>(null);
 
   const load = useCallback(async (force = false) => {
     setBusy(true);
@@ -130,12 +131,16 @@ export default function UpdatePage() {
   }, [applying]);
 
   const apply = async () => {
-    if (!confirm) { setMsg('Bitte erst bestätigen, dass du das Update starten willst.'); return; }
-    setBusy(true); setApplying(true); setMsg('Update wird geladen, geprüft und installiert…');
+    // Changelog der neuen Version wird beim Ausführen mit eingefügt/angezeigt.
+    setResultChangelog(rel || null);
+    setChangelogOpen(true);
+    setShowConfirm(false);
+    setBusy(true); setApplying(true); setMsg('Update wird im Panel ausgeführt: Backup, Download, SHA-Prüfung, Installieren…');
     try {
       const d = await fetcher('/cloudcore/update/apply', { method: 'POST', body: { confirm: true } });
       setMsg(d?.message || d?.error || 'Fertig.');
-      if (d?.ok) { setStep(steps.length - 1); await load(true); }
+      if (d?.changelog) setResultChangelog(d.changelog);
+      if (d?.ok) { setStep(steps.length - 1); setChangelogOpen(true); await load(true); }
       else setStep(-1);
     } catch (e: any) { setMsg(String(e.message || e)); setStep(-1); }
     finally { setBusy(false); setApplying(false); }
@@ -168,7 +173,7 @@ export default function UpdatePage() {
       {data && (
         <>
           {/* App-Store Update-Karte */}
-          <section className="overflow-hidden rounded-3xl border border-sky-400/40 bg-gradient-to-br from-[#0d4d8f] via-[#0b3f7d] to-[#082f5f] p-5 shadow-lg sm:p-7">
+          <section className="overflow-hidden rounded-3xl border border-sky-400/40 bg-gradient-to-br from-[#155da8] via-[#0f4c8c] to-[#0b3f7d] p-5 shadow-lg sm:p-7">
             <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
               <div className={`flex h-20 w-20 shrink-0 items-center justify-center rounded-3xl shadow-md ${updateAvailable ? 'bg-emerald-500' : 'bg-sky-500'}`}>
                 {updateAvailable ? <ArrowUp className="h-10 w-10 text-white" /> : <Check className="h-10 w-10 text-white" />}
@@ -214,22 +219,36 @@ export default function UpdatePage() {
                 <div className="mt-3 h-2 overflow-hidden rounded-full bg-sky-950">
                   <div className="h-full rounded-full bg-emerald-400 transition-all duration-700" style={{ width: `${Math.max(8, ((step + 1) / steps.length) * 100)}%` }} />
                 </div>
+                {(resultChangelog || rel) && (
+                  <div className="mt-4 rounded-2xl border border-sky-400/30 bg-[#0d335c] p-4">
+                    <p className="mb-2 flex items-center gap-2 font-extrabold"><Newspaper className="h-5 w-5 text-sky-400" />Changelog {shortVersion((resultChangelog || rel)?.version)} – wird mit dem Update eingefügt</p>
+                    <div className="max-h-64 overflow-auto pr-1"><Notes text={latestNotes((resultChangelog || rel)?.notes || '', (resultChangelog || rel)?.version)} /></div>
+                  </div>
+                )}
               </div>
             )}
 
-            {updateAvailable && data.canUpdate && (
-              <div className="mt-6 space-y-3">
-                <label className="flex items-start gap-2 text-sm text-sky-50">
-                  <input className="mt-0.5 h-4 w-4" type="checkbox" checked={confirm} onChange={(e) => setConfirm(e.target.checked)} />
-                  Ich will jetzt auf {shortVersion(data.latestVersion)} updaten und danach FXServer/Panel neu starten
-                </label>
-                <div className="flex flex-col gap-3 sm:flex-row">
-                  <button className="flex-1 rounded-2xl bg-emerald-500 px-5 py-3.5 text-base font-extrabold text-white shadow hover:bg-emerald-400 disabled:opacity-50" disabled={busy || !confirm} onClick={apply}>
-                    {applying ? 'Update läuft…' : 'Jetzt updaten'}
-                  </button>
-                  <a href="#changelog" className="flex-1 rounded-2xl bg-sky-950/70 px-5 py-3.5 text-center text-base font-extrabold text-white hover:bg-sky-950">
-                    Changelog ansehen
-                  </a>
+            {updateAvailable && data.canUpdate && !showConfirm && (
+              <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+                <button className="flex-1 rounded-2xl bg-[#22c55e] px-5 py-4 text-lg font-extrabold text-white shadow hover:bg-emerald-400 disabled:opacity-50" disabled={busy} onClick={() => { setShowConfirm(true); setChangelogOpen(true); }}>
+                  {applying ? 'Update läuft…' : 'Jetzt updaten'}
+                </button>
+                <button className="flex-1 rounded-2xl bg-[#082f5f] px-5 py-4 text-lg font-extrabold text-white hover:bg-sky-950" onClick={() => { setChangelogOpen(true); document.getElementById('changelog')?.scrollIntoView({ behavior: 'smooth' }); }}>
+                  Changelog ansehen
+                </button>
+              </div>
+            )}
+            {updateAvailable && data.canUpdate && showConfirm && (
+              <div className="mt-6 rounded-3xl border border-emerald-400/50 bg-[#082f5f] p-5">
+                <h3 className="text-xl font-extrabold">Update auf {shortVersion(data.latestVersion)} im Panel ausführen?</h3>
+                <p className="mt-1 text-sm text-sky-100/85">Backup, Download von GitHub, SHA256-Prüfung, Installieren und Rollback bei Fehlern laufen direkt hier im Panel. Danach FXServer/Panel neu starten. Config/Admins/txdata bleiben.</p>
+                <div className="mt-4 rounded-2xl bg-[#0d335c] p-4">
+                  <p className="mb-2 flex items-center gap-2 font-extrabold"><Newspaper className="h-5 w-5 text-sky-400" />Changelog {shortVersion(rel?.version)} wird mit eingefügt</p>
+                  <div className="max-h-64 overflow-auto pr-1"><Notes text={newestNotes} /></div>
+                </div>
+                <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+                  <button className="flex-1 rounded-2xl bg-[#22c55e] px-5 py-4 text-lg font-extrabold text-white hover:bg-emerald-400 disabled:opacity-50" disabled={busy} onClick={apply}>Update jetzt ausführen</button>
+                  <button className="rounded-2xl bg-sky-950/80 px-5 py-4 font-extrabold text-white" disabled={busy} onClick={() => setShowConfirm(false)}>Abbrechen</button>
                 </div>
               </div>
             )}
@@ -237,9 +256,9 @@ export default function UpdatePage() {
               <p className="mt-5 text-sm text-sky-100/85">Nur Master/Administrator darf das Update starten.</p>
             )}
             {!updateAvailable && (
-              <a href="#changelog" className="mt-6 block rounded-2xl bg-sky-950/70 px-5 py-3.5 text-center text-base font-extrabold text-white hover:bg-sky-950 sm:inline-block sm:px-8">
+              <button className="mt-6 block rounded-2xl bg-[#082f5f] px-5 py-4 text-center text-lg font-extrabold text-white hover:bg-sky-950 sm:inline-block sm:px-8" onClick={() => { setChangelogOpen(true); document.getElementById('changelog')?.scrollIntoView({ behavior: 'smooth' }); }}>
                 Changelog ansehen
-              </a>
+              </button>
             )}
             <p className="mt-4 flex items-start gap-2 text-xs leading-5 text-sky-100/70">
               <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
@@ -257,7 +276,7 @@ export default function UpdatePage() {
                   const Icon = meta.icon;
                   const colors = ['bg-pink-500', 'bg-red-500', 'bg-sky-500'];
                   return (
-                    <article key={i} className="rounded-3xl border border-sky-400/25 bg-[#0d335c] p-5">
+                    <article key={i} className="rounded-[28px] border border-sky-400/30 bg-[#123a66] p-5">
                       <div className={`flex h-12 w-12 items-center justify-center rounded-2xl ${colors[i % colors.length]}`}>
                         <Icon className="h-6 w-6 text-white" />
                       </div>
@@ -279,14 +298,14 @@ export default function UpdatePage() {
             <div className="grid items-start gap-4">
               {changelog.map((r: any, idx: number) => {
                 const key = r.tag || String(idx);
-                const isOpen = open[key] ?? idx === 0;
+                const isOpen = changelogOpen;
                 const notes = latestNotes(r.notes, r.version);
                 const bullets = germanBullets(notes, 5);
                 const cats = releaseCategories(notes);
                 const status = r.version === data.currentVersion ? 'installiert' : r.version === data.latestVersion ? 'verfügbar' : '';
                 return (
-                  <article key={key} className="rounded-3xl border border-sky-400/50 bg-[#0d335c] p-5">
-                    <button className="flex w-full items-start gap-4 text-left" onClick={() => setOpen((o) => ({ ...o, [key]: !isOpen }))}>
+                  <article key={key} className="rounded-[28px] border border-sky-400/40 bg-[#123a66] p-5">
+                    <button className="flex w-full items-start gap-4 text-left" onClick={() => setChangelogOpen(!isOpen)} aria-expanded={isOpen}>
                       <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-emerald-500">
                         <ArrowUp className="h-7 w-7 text-white" />
                       </span>
@@ -297,8 +316,9 @@ export default function UpdatePage() {
                           {status ? ` · ${status}` : ''}{r.prerelease ? ' · Beta' : ''}
                         </span>
                       </span>
-                      <ChevronDown className={`mt-1 h-5 w-5 shrink-0 text-sky-300 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+                      <span className="mt-1 flex shrink-0 items-center gap-1 rounded-full border border-sky-400/50 bg-sky-950/50 px-3 py-1 text-xs font-extrabold text-sky-200">{isOpen ? 'Zuklappen' : 'Aufklappen'}<ChevronDown className={`h-4 w-4 transition-transform ${isOpen ? 'rotate-180' : ''}`} /></span>
                     </button>
+                    {isOpen && (<>
                     <div className="mt-4 flex flex-wrap gap-2">
                       {cats.map((c) => (
                         <span key={c} className={`rounded-full border px-3 py-1 text-xs font-extrabold ${categoryMeta[c].chip}`}>{categoryMeta[c].label}</span>
@@ -315,7 +335,7 @@ export default function UpdatePage() {
                         ))}
                       </ul>
                     )}
-                    {isOpen && (
+                    {(
                       <div className="mt-4 border-t border-sky-400/20 pt-4">
                         <p className="mb-2 flex items-center gap-2 text-sm font-extrabold"><Newspaper className="h-4 w-4 text-sky-400" />Release Notes</p>
                         <div className="max-h-[32rem] overflow-auto pr-1"><Notes text={notes} /></div>
@@ -323,10 +343,11 @@ export default function UpdatePage() {
                       </div>
                     )}
                     {idx === 0 && updateAvailable && data.canUpdate && (
-                      <button className="mt-5 w-full rounded-2xl bg-emerald-500 px-5 py-3.5 font-extrabold text-white hover:bg-emerald-400 disabled:opacity-50" disabled={busy || !confirm} onClick={apply}>
-                        {confirm ? `Auf ${shortVersion(data.latestVersion)} updaten` : 'Oben bestätigen, dann updaten'}
+                      <button className="mt-5 w-full rounded-2xl bg-emerald-500 px-5 py-3.5 font-extrabold text-white hover:bg-emerald-400 disabled:opacity-50" disabled={busy} onClick={() => { setShowConfirm(true); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>
+                        Auf {shortVersion(data.latestVersion)} updaten
                       </button>
                     )}
+                    </>)}
                   </article>
                 );
               })}
@@ -334,7 +355,7 @@ export default function UpdatePage() {
             </div>
           </section>
 
-          <section className="rounded-3xl border border-sky-400/25 bg-[#0d335c] p-5">
+          <section className="rounded-[28px] border border-sky-400/30 bg-[#123a66] p-5">
             <h2 className="mb-3 flex items-center gap-2 text-lg font-extrabold"><RotateCcw className="h-5 w-5 text-teal-300" />So läuft das Update</h2>
             <ol className="grid gap-2 text-sm text-sky-100/85 sm:grid-cols-2 lg:grid-cols-5">
               {['Backup vom monitor-Ordner', 'ZIP von GitHub laden', 'SHA256 prüfen', 'Dateien ersetzen, txdata bleibt', 'Neu starten, Rollback bei Fehlern'].map((s, i) => (

@@ -289,7 +289,7 @@ export default function UpdatePage({ embedded = false }: { embedded?: boolean } 
                 <div className="mt-4 grid gap-3 sm:grid-cols-2">
                   <button type="button" onClick={() => setRestartMode('auto')} className={`rounded-2xl border p-4 text-left ${restartMode === 'auto' ? 'border-emerald-400 bg-emerald-500/20' : 'border-sky-400/40 bg-[#0d335c]'}`}>
                     <span className="block font-extrabold">Update + automatisch Neustart</span>
-                    <span className="mt-1 block text-sm text-sky-100/85">30 Sekunden Countdown, Spielerwarnung, im Panel abbrechbar. Nur wählen, wenn dein Host Exit-Code 75 als Neustart behandelt: systemd RestartForceExitStatus=75, Docker/Hosting Restart-Policy on-failure/unless-stopped. Normales Beenden (0) startet nicht neu. Ohne diese Einstellung bleibt er aus (502).</span>
+                    <span className="mt-1 block text-sm text-sky-100/85">30 Sekunden Countdown, Spielerwarnung, im Panel abbrechbar. Nur wählen, wenn dein Host Exit-Code 75 als Neustart behandelt: systemd RestartForceExitStatus=75, Docker/Hosting Restart-Policy on-failure/unless-stopped. Normales Beenden (0) startet nicht neu. Ohne diese Einstellung bleibt er aus. Tipp gegen 502 beim Neustart: nginx-Neustart-Seite aus docs/nginx/ einrichten (README), dann sehen Nutzer eine Warteseite mit Auto-Reload statt 502.</span>
                   </button>
                   <button type="button" onClick={() => setRestartMode('manual')} className={`rounded-2xl border p-4 text-left ${restartMode === 'manual' ? 'border-emerald-400 bg-emerald-500/20' : 'border-sky-400/40 bg-[#0d335c]'}`}>
                     <span className="block font-extrabold">Update ohne Neustart</span>
